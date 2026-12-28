@@ -1,0 +1,29 @@
+# Dependencies & Build Outputs
+node_modules/
+dist/
+builds/
+release/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit private keys or live auth)
+.env
+.env.*
+online/data/license-keys.json
+online/data/users.json
+online/data/schools.json
+online/data/exams/
+
+# Large Offline Media Assets (kept locally / external storage)
+offline/content/
+offline/Regular Revised/
+*.exe
+*.zip
+*.mp4
+*.ppsx
+*.pptx
+*.pdf
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.log

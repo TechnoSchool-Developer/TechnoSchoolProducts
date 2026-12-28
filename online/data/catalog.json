@@ -1,0 +1,2329 @@
+{
+  "catalogueTitle": "TechnoSchool ICT Product Catalogue",
+  "version": "2026.1",
+  "deliverables": [
+    {
+      "id": "ppt",
+      "label": "Teaching Aids (PPT)",
+      "category": "Teaching"
+    },
+    {
+      "id": "video",
+      "label": "Computer Based Tutorial (Video/PT)",
+      "category": "Teaching"
+    },
+    {
+      "id": "courseware",
+      "label": "Courseware",
+      "category": "Learning"
+    },
+    {
+      "id": "template",
+      "label": "Practice Templates",
+      "category": "Learning"
+    },
+    {
+      "id": "worksheet",
+      "label": "Worksheets",
+      "category": "Verification"
+    },
+    {
+      "id": "cbt",
+      "label": "Practice Tests (CBT)",
+      "category": "Verification"
+    },
+    {
+      "id": "exam",
+      "label": "Techno Smart Exam",
+      "category": "Assessment"
+    }
+  ],
+  "series": [
+    {
+      "id": "pearl",
+      "name": "PEARL",
+      "description": "Complete PEARL ICT Series with Practical Templates & Periodical Test JSONs (Class 1 to 8)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computer Parts, Keyboard, Mouse & KidPix",
+          "contentDir": "pearl/class-01",
+          "chapters": [
+            "Computer - Introduction and Parts",
+            "Exploring Keyboard",
+            "Digi Docs",
+            "Exploring Mouse",
+            "KIDPIX",
+            "More on KIDPIX"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "MS Word, Windows & Stick Animation",
+          "contentDir": "pearl/class-02",
+          "chapters": [
+            "Working of computers",
+            "MS Word 2013",
+            "More on MS Word 2013",
+            "Introduction to Windows 10",
+            "Stickfigures",
+            "Animating Stick Figures"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Kodu, Graphics & Presentation Skills",
+          "contentDir": "pearl/class-03",
+          "chapters": [
+            "Hardware & Software",
+            "PowerPoint",
+            "More on PowerPoint",
+            "Internet",
+            "LOGO",
+            "More on LOGO"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Scratch, Documents & Multimedia",
+          "contentDir": "pearl/class-04",
+          "chapters": [
+            "Technology inside the Computer",
+            "Introduction to RoboMind",
+            "ROBO Programming",
+            "Introduction to MS Excel",
+            "More on MS Excel 2013",
+            "More on Internet"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Middle",
+          "focusArea": "RoboMind, Spreadsheets & Coding",
+          "contentDir": "pearl/class-05",
+          "chapters": [
+            "Scratch Programming",
+            "More on Scratch Programming",
+            "Advanced Programming in Scratch",
+            "Algorithm and Flowchart",
+            "Programming with QBasic",
+            "Graphics in QBasic"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Alice, HTML & Database Basics",
+          "contentDir": "pearl/class-06",
+          "chapters": [
+            "Introduction to Photoshop",
+            "Drawing with Photoshop",
+            "Using Filters in Photoshop",
+            "Introduction to Adobe Animate",
+            "Working in Adobe Animate",
+            "Animation in Adobe Animate"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Web Design, Python & Data Tools",
+          "contentDir": "pearl/class-07",
+          "chapters": [
+            "Introduction to HTML",
+            "Lists, Links & Images",
+            "Tables in HTML",
+            "Introduction to Dreamweaver",
+            "More on Dreamweaver",
+            "Networking"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "Advanced Programming, SQL & AI",
+          "contentDir": "pearl/class-08",
+          "chapters": [
+            "Database using Microsoft Access 2013",
+            "Tables in MS Access 2013",
+            "Queries in MS Access 2013",
+            "An Introduction",
+            "Data Types",
+            "Artificial Intelligence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "regular",
+      "name": "REGULAR",
+      "description": "Classic K-9 ICT curriculum (Class 1 to 9)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computer & Parts, MS Paint, WordPad",
+          "contentDir": "regular/class-01",
+          "chapters": [
+            "Computer & its Parts",
+            "Know your Keyboard",
+            "Know your Mouse",
+            "About Paint and Pencil",
+            "Erase your Drawing",
+            "Paint Brush",
+            "About WordPad",
+            "Text & Numbers"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Keyboarding, MS Paint Colors, WordPad",
+          "contentDir": "regular/class-02",
+          "chapters": [
+            "Keyboarding Skills",
+            "Mouse Skills",
+            "Fill your Drawing with Colors",
+            "Spraying Colors",
+            "The Color Eraser",
+            "Working with WordPad",
+            "Create & Open"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Input/Output, MS Paint Groups, Stick Figure",
+          "contentDir": "regular/class-03",
+          "chapters": [
+            "Input Devices",
+            "Output Devices",
+            "All about Paint",
+            "Fun with Tools",
+            "Fun with Shapes",
+            "Fun with Clipboard Group",
+            "Fun with Image Group",
+            "A Stick Figure",
+            "Stick Dance"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Tux Paint, Windows 7, PowerPoint & Word 2010, Collage",
+          "contentDir": "regular/class-04",
+          "chapters": [
+            "Getting Started",
+            "Working with Tools",
+            "Changing Desktop and Screen Saver",
+            "Exploring",
+            "Editing and Formatting",
+            "Introduction",
+            "Managing Documents",
+            "Creating Collages",
+            "Practice Collaging"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Networks, Robotics, Word & PowerPoint 2010",
+          "contentDir": "regular/class-05",
+          "chapters": [
+            "Networks & its types",
+            "Components and Transmission Modes",
+            "Exploring the World of Robotics",
+            "Robo Programming",
+            "Insert Options",
+            "Document Review",
+            "Paragraph and Font Options",
+            "Interesting Anims",
+            "Show off in Style"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Memory, Internet, Word 2010, QBASIC",
+          "contentDir": "regular/class-06",
+          "chapters": [
+            "Computer Memory",
+            "Functions of Storage & Output Devices",
+            "History of the Internet",
+            "Google Chrome Toolbar Options",
+            "Introduction",
+            "Tables",
+            "Mail Merge",
+            "Logic & Techniques",
+            "Constants, Variables and Data Types",
+            "Operators",
+            "Statements",
+            "Loops"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "MS Excel 2010, HTML & CSS, Flash",
+          "contentDir": "regular/class-07",
+          "chapters": [
+            "Introduction",
+            "Working in a Worksheet",
+            "Modifying a Worksheet",
+            "Formulas",
+            "Charts",
+            "Structure and Basic Tags",
+            "Working with Types of Tags",
+            "Lists, Hyperlinks & Images",
+            "Cascading Style Sheets",
+            "Introduction",
+            "Tools",
+            "Animations"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "MS Access 2010, CoffeeCup HTML, C++",
+          "contentDir": "regular/class-08",
+          "chapters": [
+            "Database",
+            "Tables",
+            "Queries",
+            "Forms",
+            "Reports",
+            "CoffeeCup - Introduction",
+            "CoffeeCup - Designing Forms",
+            "Object Oriented Programming",
+            "Concepts",
+            "Basics of C++",
+            "Introduction to Program Development"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "PHP, Cyber Security & AI, OpenOffice",
+          "contentDir": "regular/class-09",
+          "chapters": [
+            "Getting Started with PHP",
+            "Basics of PHP",
+            "Loops",
+            "Cyber Security Threats",
+            "Cyber Safety",
+            "Artificial Intelligence (Introduction, Present AI, Future AI)",
+            "Open Office Writer",
+            "Open Office Calc",
+            "Open Office Impress",
+            "Mail Merge in Open Office"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "new-regular",
+      "name": "NEW REGULAR",
+      "description": "Updated K-9 ICT curriculum with OOo4Kids, TuxPaint, Scratch, Python & OpenShot",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computer Parts, Mouse & Paint, OOo4Kids",
+          "chapters": [
+            "Parts of a Computer",
+            "Mouse Handling Skills",
+            "Draw & Paint using the Mouse",
+            "Learn to use the Keyboard with Writer Software",
+            "Tools in OOo4Kids"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Keyboarding, Paint, Notepad",
+          "chapters": [
+            "Know your Computer In & Out",
+            "Keyboarding Skills",
+            "Introduction to Paint",
+            "Tools in Paint",
+            "Knowing Notepad",
+            "Stylish Notepad"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "I/O Devices, Stick Figures, TuxPaint",
+          "chapters": [
+            "Input Devices",
+            "Output Devices",
+            "Input-Output Devices",
+            "Stick Figures",
+            "Animating Stick Figures",
+            "TuxPaint",
+            "TuxPaint Drawing Tools",
+            "TuxPaint Magic Tools",
+            "Other Tools"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Memory, PowerPoint 2013, Scratch",
+          "chapters": [
+            "Memory and Storage devices",
+            "Computer Ergonomics",
+            "Knowing PowerPoint 2013 & Stylish",
+            "Presentation",
+            "Interesting Anims & Show off in Style",
+            "Think like a computer",
+            "Movement and Looks of sprites",
+            "Triggering events in Scratch",
+            "Pen and Sound blocks"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Networks, Robotics, Word 2013",
+          "chapters": [
+            "Networks",
+            "Operating Systems",
+            "Exploring the World of Robotics",
+            "ROBO Programming",
+            "Controlling the ROBO",
+            "Exploring Word 2013",
+            "Managing Word Documents",
+            "Visualize your Ideas through Word 2013",
+            "Editing and Styling",
+            "Tables"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Flowcharts, Word Applications, QBasic",
+          "chapters": [
+            "Flowchart & Algorithms",
+            "Visual Software for Flowcharts",
+            "Pretty Labels & Flyers",
+            "Charts",
+            "Mail Merge",
+            "QBasic Simplified",
+            "Control Statements",
+            "Loops"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "MS Excel 2013, HTML & CSS, Flash",
+          "chapters": [
+            "Introduction",
+            "Working with a Worksheet",
+            "Modifying a Worksheet",
+            "Learning about Formulas",
+            "Charts in MS Excel",
+            "Structure and Basic tags",
+            "Working with Types of Tags",
+            "Lists, Hyperlinks & Images",
+            "Cascading Style Sheets",
+            "Introduction to Flash",
+            "Tools in Flash",
+            "Animations at its Best"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "MS Access 2013, Python, OpenShot Video Editor",
+          "chapters": [
+            "Database Using Microsoft Access 2013",
+            "Tables in MS Access 2013",
+            "Queries in MS Access 2013",
+            "Forms in MS Access 2013",
+            "Reports in MS Access 2013",
+            "Python - an Introduction",
+            "Strings",
+            "Lists",
+            "Video Editing Fundamentals",
+            "Importing, Organizing & Exporting Media",
+            "Cinematography Styles"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "Python Advanced, Cyber Security & AI, OpenOffice",
+          "chapters": [
+            "Python - Variables & Data types",
+            "Flow Controls",
+            "Loops",
+            "Cyber Security Threats",
+            "Cyber Safety",
+            "Artificial Intelligence (Introduction, Present AI, Future AI)",
+            "Open Office Writer",
+            "Open Office Calc",
+            "Open Office Impress",
+            "Mail Merge in Open Office"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-future-skills",
+      "name": "AI & FUTURE SKILLS",
+      "description": "Artificial Intelligence with Computational Thinking skills (Class 1 to 9)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Smart Machines & Robots",
+          "chapters": [
+            "Machines that help us",
+            "Smart Machines around us",
+            "Robots - our Helpers",
+            "Machines that can Talk",
+            "Machines that can See",
+            "Technology at Home",
+            "Safety with Smart Devices",
+            "My Dream Robot (Project)"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Intro to AI & Smart Assistance",
+          "chapters": [
+            "What is Artificial Intelligence?",
+            "Smart Assistance",
+            "Face Recognition",
+            "Smart Cars",
+            "AI in Games",
+            "Learning Machine",
+            "Responsible Technology",
+            "Design a Smart Machine"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Algorithms, Patterns & Coding",
+          "chapters": [
+            "Artificial Intelligence - Basics",
+            "Algorithms",
+            "Patterns and Logic",
+            "Introduction to Coding",
+            "Smart Applications",
+            "AI in Daily Life",
+            "Games using Logic",
+            "Coding Mini Game"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Data, Pattern Recognition & ML",
+          "chapters": [
+            "Data",
+            "Data Collection",
+            "Data Sorting",
+            "Pattern Recognition",
+            "Introduction to Machine Learning",
+            "AI in Healthcare",
+            "AI in Agriculture",
+            "Data and Decisions"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Image/Speech Recognition & AI Ethics",
+          "chapters": [
+            "How Computers Learn?",
+            "Image Recognition",
+            "Speech Recognition",
+            "AI in Transportation",
+            "AI in Education",
+            "AI Ethics",
+            "AI Project Development",
+            "Speech Recognition Project"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "History of AI, Automation & ML Basics",
+          "chapters": [
+            "Introduction to Artificial Intelligence",
+            "History of AI",
+            "AI vs Automation",
+            "Types of AI",
+            "Data in AI Systems",
+            "Machine Learning Basics",
+            "AI Applications",
+            "AI Activity Project"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Supervised Learning, Training Data & Bias",
+          "chapters": [
+            "Introduction to Machine Learning",
+            "Supervised Learning",
+            "Training Data",
+            "Image Recognition",
+            "Speech Recognition",
+            "AI Bias",
+            "Responsible AI",
+            "ML Project"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "Neural Networks, CV, NLP & Chatbots",
+          "chapters": [
+            "Neural Networks",
+            "Computer Vision",
+            "Natural Language Processing",
+            "Chatbots",
+            "AI in Medicine",
+            "AI in Environment",
+            "AI Ethics",
+            "AI Innovative Project"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "AI Project Cycle & Model Evaluation",
+          "chapters": [
+            "AI Project Cycle",
+            "Problem Identification",
+            "Data Acquisition",
+            "Data Exploration",
+            "Model Training",
+            "Evaluation in AI Models",
+            "AI Applications",
+            "Building AI Projects"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ct-ai",
+      "name": "CT & AI",
+      "description": "Computational Thinking & AI as per CBSE Curriculum (Class 3 to 8)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "CBSE Computational Thinking",
+          "chapters": [
+            "What's in a Name?",
+            "Toy Joy",
+            "Double Century",
+            "Vacation with My Nani Maa",
+            "Fun with Shapes",
+            "House of Hundreds - I",
+            "Raksha Bandhan",
+            "Fair Share",
+            "House of Hundreds - II",
+            "Fun at Class Party!",
+            "Filling and Lifting",
+            "Give and Take",
+            "Time Goes On",
+            "The Surajkund Fair"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "CBSE Computational Thinking",
+          "chapters": [
+            "Shapes Around Us",
+            "Hide and Seek",
+            "Patterns Around Us",
+            "Thousands Around Us",
+            "Sharing and Measuring",
+            "Measuring Length",
+            "The Cleanest Village",
+            "Weigh It, Pour It",
+            "Equal Groups",
+            "Elephants, Tigers, and Leopards",
+            "Fun with Symmetry",
+            "Ticking Clocks and Turning Calendar",
+            "The Transport Museum",
+            "Data Handling"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "CBSE Computational Thinking",
+          "chapters": [
+            "We the Travellers - I",
+            "Fractions",
+            "Angles as Turns",
+            "We the Travellers - II",
+            "Far and Near",
+            "The Dairy Farm",
+            "Shapes and Patterns",
+            "Weight and Capacity",
+            "Coconut Farm",
+            "Symmetrical Designs",
+            "Grandmother's Quilt",
+            "Racing Seconds",
+            "Animal Jumps",
+            "Maps and Locations",
+            "Data Through Pictures"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "CBSE CT & Everyday AI",
+          "chapters": [
+            "Patterns in Mathematics",
+            "Lines and Angles",
+            "Number Play",
+            "Data Handling and Presentation",
+            "Prime Time",
+            "Perimeter and Area",
+            "Fractions",
+            "Playing with Constructions",
+            "Symmetry",
+            "The Other Side of Zero",
+            "Introduction to AI & Everyday Examples",
+            "Basic Data Concepts",
+            "Simple Pattern Recognition & Decision Making",
+            "Ethics and Digital Responsibility"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "CBSE CT & AI Domains",
+          "chapters": [
+            "Large Numbers Around Us",
+            "Arithmetic Expressions",
+            "A Peek Beyond the Point",
+            "Expressions using Letter-Numbers",
+            "Parallel and Intersecting Lines",
+            "Number Play",
+            "A Tale of Three Intersecting Lines",
+            "Working with Fractions",
+            "AI Domains",
+            "AI in Industries",
+            "Data Visualization & Analysis",
+            "Ethics & AI Bias Awareness"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "CBSE CT & AI Project Lifecycle",
+          "chapters": [
+            "A Square and a Cube",
+            "Power Play",
+            "A Story of Numbers",
+            "Quadrilaterals",
+            "Number Play",
+            "We Distribute Yet Things Multiply",
+            "Proportional Reasoning",
+            "AI Project Lifecycle (Conceptual)",
+            "Deeper Dive into AI Applications",
+            "Data and Fairness",
+            "Ethics and Responsible AI"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-fusion",
+      "name": "TECH FUSION",
+      "description": "Integrated Office, Coding, Web, Python & AI (Class 1 to 8)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computers, Paint & Digital Etiquette",
+          "chapters": [
+            "Introduction to Computers",
+            "Parts of Computer",
+            "Knowing Mouse and Keyboard",
+            "Working with Keyboard",
+            "Mouse Handling Skills With Paint",
+            "Digital Etiquette"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Word 2013, Drawing & Digital Safety",
+          "chapters": [
+            "Introduction to Computer",
+            "Computer Types and Users",
+            "Keyboarding Skills",
+            "Typing with Word 2013",
+            "Folders and Files Icons",
+            "Digital Drawing",
+            "Digital Safety"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Word 2013, Scratch & AI Sensors",
+          "chapters": [
+            "Input and Output Devices",
+            "Hardware and Software",
+            "MS Word 2013",
+            "Operating System - An Introduction",
+            "Animation and Designing",
+            "Basic Internet Awareness",
+            "Coding Basics and Scratch",
+            "Scratch Programming",
+            "AI and Sensors"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "PowerPoint & Word 2013, Block Coding & AI",
+          "chapters": [
+            "Graphical User Interface",
+            "File and Folder",
+            "MS PowerPoint 2013",
+            "MS Word 2013",
+            "More on MS Word 2013",
+            "Internet Safety",
+            "Block Coding, Pattern and Animation",
+            "Storyboarding and Animation Logic",
+            "Entertainment and Animation With Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Excel 2013, Scratch Gaming & AI",
+          "chapters": [
+            "IPO Cycle and Storage",
+            "More on Word 2013",
+            "MS PowerPoint 2013",
+            "MS Excel 2013",
+            "Emerging Technologies",
+            "Event Driven Programs",
+            "Gaming in Scratch",
+            "Artificial Intelligence and Games"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Cloud, Excel, GIMP, HTML & ML",
+          "chapters": [
+            "Cloud Computing",
+            "Working with MS Excel",
+            "Organizing Data in Excel",
+            "Algorithm and Flowchart",
+            "Introduction to GIMP",
+            "More on GIMP",
+            "HTML - An introduction",
+            "HTML - Advanced Features",
+            "Artificial Intelligence - Machine Learning"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Cyber Security, Excel, CSS, Python & CV",
+          "chapters": [
+            "Cyber Security",
+            "MS Excel - Functions & Formulas",
+            "MS Excel - Charts",
+            "HTML - Forms & Tables",
+            "Cascading Style Sheets",
+            "Python - An Introduction",
+            "Strings and Lists in Python",
+            "Role of Operating System",
+            "Artificial Intelligence - Computer Vision"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "JavaScript, Python Loops & NLP",
+          "chapters": [
+            "Emerging Technologies",
+            "Introduction to JavaScript",
+            "Interactive Web Pages with JavaScript",
+            "Flow of Control in Python",
+            "Looping in Python",
+            "Project Cycle",
+            "Integrated Project",
+            "Artificial Intelligence - NLP"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-nova",
+      "name": "TECH NOVA",
+      "description": "Modern Windows 11, Office 2021, ScratchJr, MakeCode, Krita, FreeCAD & Python (Class 1 to 9)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Tux Paint, Word 2021, ScratchJr & AI",
+          "chapters": [
+            "Computer Parts and Their Uses",
+            "The Computer Mouse",
+            "Drawing with Tux Paint",
+            "The Computer Keyboard",
+            "Typing in MS Word 2021",
+            "Introduction to ScratchJr",
+            "Animation in ScratchJr",
+            "The World of Smart Machines"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Tux Paint, Word 2021, ScratchJr & AI",
+          "chapters": [
+            "Mouse and Keyboard Basics",
+            "Input and Output Devices",
+            "Exploring Drawing Tools",
+            "Exploring Magic Tools",
+            "Getting Started with Word",
+            "Formatting Text",
+            "Block by Block",
+            "A Story in Blocks",
+            "AI and Everyday Machines"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Word 2021, Pivot Stick Animator & Scratch",
+          "chapters": [
+            "The IPO Cycle",
+            "Storage & Memory Devices",
+            "Creating and Editing a Document",
+            "Formatting a Document",
+            "Creating Simple Animations",
+            "Adding More to your Animations",
+            "Getting Started with Scratch",
+            "Creating Animations",
+            "From Simple Machines to Smart machines"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Windows 11, Word & PowerPoint 2021, Scratch",
+          "chapters": [
+            "GUI & Operating Systems",
+            "File Management",
+            "Advanced Document Formatting",
+            "Creating & Managing Tables",
+            "Getting Started with Slides",
+            "Designing and Presenting Slides",
+            "Exploring More Scratch Blocks",
+            "Creating Interactive Games",
+            "How Machines Learn and Sense"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Networks, RoboMind, Excel 2021, GIMP",
+          "chapters": [
+            "Connecting the Digital World",
+            "Cloud Storage and Safety",
+            "A World of Robotics",
+            "Basic Robot Programming",
+            "Advanced Robot Programming",
+            "Exploring Spreadsheets",
+            "Working with Spreadsheet Data",
+            "Working with Images",
+            "Designing Backgrounds and Silhouettes",
+            "The Power of Data in AI"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Excel/Word 2021, MakeCode Arcade & ML",
+          "chapters": [
+            "Flowchart & Algorithm",
+            "Digital Safety and Security",
+            "Formulas and Functions",
+            "Charts",
+            "Mail Merge",
+            "Getting Started",
+            "Writing and Testing Programs",
+            "Creating Games",
+            "The World of Machine Learning"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "SQL, HTML/CSS, Krita & NLP",
+          "chapters": [
+            "Number System",
+            "Building Databases with SQL",
+            "Working with Data Using SQL",
+            "Managing Data and Tables in SQL",
+            "Structure & Tags",
+            "Lists, Hyperlinks & Images",
+            "Cascading Style Sheets",
+            "Exploring Art Tools",
+            "Creating and Editing Digital Art",
+            "Natural Language Processing"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "SQL Joins, Python, FreeCAD & CV",
+          "chapters": [
+            "Emerging Technologies Around Us",
+            "Advanced SQL Queries",
+            "SQL Joins",
+            "Programming Basics",
+            "Conditional Statements",
+            "Loops and Jump Statements",
+            "Exploring FreeCAD and 3D Design",
+            "Creating 3D Models with FreeCAD",
+            "Computer Vision"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "Python + SQL, LibreOffice & Data Science",
+          "chapters": [
+            "Digital Citizenship",
+            "Functions",
+            "Strings & String Manipulation",
+            "Working with Data Collections",
+            "SQL Integration with Python",
+            "LibreOffice Writer",
+            "LibreOffice Impress",
+            "LibreOffice Calc",
+            "LibreOffice Mail Merge",
+            "Data Science"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tech-nexa",
+      "name": "TECH NEXA",
+      "description": "Office 2019, Scratch 3, RoboMind, Small Basic, GIMP, OpenShot, C++, PHP & AI (Class 1 to 9)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "MS Paint, Word 2019 & AI",
+          "chapters": [
+            "Computer and its Parts",
+            "Know Your Keyboard",
+            "Know Your Mouse",
+            "Introduction to MS Paint",
+            "Drawing with Paint Tools",
+            "Introduction to MS Word 2019",
+            "Typing Alphabets and Numbers",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "MS Paint, Word 2019 & AI",
+          "chapters": [
+            "Keyboard & Mouse Skills",
+            "Input & Output Devices",
+            "Tools in MS Paint",
+            "More Fun with MS Paint",
+            "Working with MS Word 2019",
+            "Practicing typing with MS Word",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Scratch 3, Word 2019, Stick Figure & AI",
+          "chapters": [
+            "The IPO Cycle",
+            "Storage Devices",
+            "Introduction to Scratch 3",
+            "More on Scratch 3",
+            "Exploring the MS Word 2019 Interface",
+            "Editing & Formatting Text",
+            "Creating a Stick Figure",
+            "Stick Figure Animation",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Word & PowerPoint 2019, Scratch & AI",
+          "chapters": [
+            "GUI & Operating Systems",
+            "Working with MS Word 2019",
+            "Enhancing Documents in MS Word 2019",
+            "Introduction to MS PowerPoint 2019",
+            "Editing & Formatting Presentations",
+            "Controlling Sprite in Scratch",
+            "Variables & Game in Scratch",
+            "Creating Digital Collages",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "RoboMind, Word & PowerPoint 2019 & AI",
+          "chapters": [
+            "File Management",
+            "Exploring the World of Robotics",
+            "Programming with RoboMind",
+            "Working with MS Word 2019",
+            "Reviewing Documents",
+            "Working with MS PowerPoint 2019",
+            "Animations & Transitions",
+            "Enhancing Presentations",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Word & Excel 2019, Small Basic & AI",
+          "chapters": [
+            "Internet Services",
+            "MS Word 2019 - Mail Merge",
+            "MS Excel 2019 - Introduction",
+            "Modifying Worksheets",
+            "MS Excel - Formulas",
+            "Small Basic - Introduction",
+            "Programming with Small Basic",
+            "Small Basic - Advanced features",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Excel 2019, HTML/CSS, GIMP & AI",
+          "chapters": [
+            "Network & its Components",
+            "MS Excel 2019 - Functions",
+            "MS Excel 2019 - Charts",
+            "HTML - Structure & Tags",
+            "HTML - Lists, Hyperlinks & Images",
+            "HTML - Cascading Style Sheets",
+            "GIMP - Introduction",
+            "GIMP - Advanced features",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "Access 2019, JS, OpenShot & AI",
+          "chapters": [
+            "Computer Virus",
+            "MS Access 2019 - Introduction to Database",
+            "MS Access 2019 - Tables & Queries",
+            "MS Access 2019 - Forms & Reports",
+            "HTML - Tables and Forms",
+            "JavaScript - Introduction",
+            "Interactive Web Pages with JavaScript",
+            "OpenShot Video Editor - Introduction",
+            "OpenShot Video Editor - Advanced",
+            "Artificial Intelligence"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "C++, LibreOffice, PHP & AI",
+          "chapters": [
+            "Cyber Security & Cyber Safety",
+            "C++ - Introduction",
+            "C++ - Conditional Statements & Loops",
+            "LibreOffice Writer",
+            "LibreOffice Impress",
+            "LibreOffice Calc",
+            "LibreOffice Mail Merge",
+            "PHP - Introduction",
+            "PHP - Functions & Arrays",
+            "Artificial Intelligence"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "platinum",
+      "name": "PLATINUM",
+      "description": "Comprehensive K-9 track with Office 2019, Photoshop, Python, SQL, Expression Web 4 & C++",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computer Basics, MS Paint, WordPad",
+          "chapters": [
+            "Exploring Computer",
+            "Parts of a Computer",
+            "Computer Mouse",
+            "Ergonomics and Mouse Action",
+            "Clicking and Types of Mouse",
+            "Introduction to MS Paint",
+            "Tools",
+            "Working with MS Paint",
+            "Keyboard and its Types",
+            "Types of Keys",
+            "Exploring WordPad",
+            "Practicing typing with WordPad",
+            "Using special keys to type"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "IPO Cycle, MS Paint 3D, MS Word 2019",
+          "chapters": [
+            "Exploring Computer",
+            "Input Devices",
+            "Output Devices",
+            "Input, Process and Output Cycle",
+            "Central Processing Unit in Action",
+            "More Tools in MS Paint",
+            "Working with Colors",
+            "Three Dimensional (3D) Painting",
+            "Exploring MS Word 2019",
+            "Working with Text",
+            "Stylizing Word Document"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "OS, PowerPoint 2019, Robomind, Stickfigures",
+          "chapters": [
+            "Operating System - An Introduction",
+            "Functions of Operating System",
+            "Interface",
+            "Exploring MS PowerPoint 2019",
+            "Change Slide Appearance",
+            "Animation and Transitions",
+            "Introduction to Programming",
+            "Robo Actions",
+            "Maps in Robomind",
+            "Animation basics",
+            "Drawing and Animating Stickfigure"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Word 2019 Tables, RoboMind, GIMP",
+          "chapters": [
+            "Memory and Storage Devices",
+            "Data and Data Transmission",
+            "Microsoft Word 2019",
+            "Documenting in Word",
+            "Working with Tables in Word",
+            "Advance Robot Actions",
+            "Loops and Conditions",
+            "Map Creation in RoboMind",
+            "Introduction to GIMP program",
+            "Image editing in GIMP",
+            "Creating GIFs"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Security, Flowcharts, Scratch, GIMP",
+          "chapters": [
+            "Internet Security Threats",
+            "Flowcharts and Algorithms",
+            "Mail Merge in MS Word",
+            "Think like a computer",
+            "Movement and Looks of Sprites",
+            "Triggering events in Scratch",
+            "Pen and Sound block",
+            "Advance page settings in GIMP",
+            "Colors in GIMP",
+            "Silhouettes and Screensavers"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Networks, Excel 2019, Scratch, Photoshop, Python",
+          "chapters": [
+            "Networks",
+            "Topology and its Types",
+            "Internet Services",
+            "Cloud computing",
+            "Introduction to MS Excel 2019",
+            "Working with a Worksheet",
+            "Modifying a Worksheet",
+            "Introduction to Scratch",
+            "Events, Controls, Sensing & Operators",
+            "Gaming in Scratch",
+            "Introduction to Photoshop",
+            "Text Effects in Photoshop",
+            "Introduction to Python",
+            "Variables and Data types",
+            "AI in real life - present and future"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Cyber Security, Photoshop, Excel, HTML, Python, AI",
+          "chapters": [
+            "Cyber Security Threats",
+            "Cyber Safety",
+            "Concept of E-Commerce",
+            "Image Manipulation in Photoshop",
+            "Neon effects",
+            "Formulas and Functions",
+            "Charts in MS Excel 2019",
+            "Macros",
+            "Structure and Basic Tags",
+            "Working with Types of Tags",
+            "Lists, Hyperlinks and Images",
+            "Strings, Lists and Control Flow",
+            "AI for public infrastructure design & development"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "Number System, Python, SQL, Expression Web 4, AI",
+          "chapters": [
+            "Data Representation in Computers",
+            "Arithmetic Operations",
+            "Python - an Introduction",
+            "Loops",
+            "Dictionaries",
+            "Functions",
+            "Introduction to SQL",
+            "Creating Databases & Tables",
+            "Data Insertion & Selection Operation",
+            "Creating Web Pages",
+            "Creating Web Sites",
+            "Artificial Intelligence for people development"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "Data Science, SQL, C++, Python, OpenOffice, AI",
+          "chapters": [
+            "Logical Operators",
+            "Introduction to Data Science",
+            "More on Data Science",
+            "Introduction to SQL and Data Querying",
+            "Data Definition and Manipulation",
+            "Data Ordering in SQL",
+            "Object Oriented Programming Concepts",
+            "Basics C++ Program",
+            "Introduction to Program Development",
+            "Basic Object Oriented Programming",
+            "List Manipulation",
+            "File Handling",
+            "Open Office Writer",
+            "Open Office Calc",
+            "Open Office Impress",
+            "Mail Merge in Open Office",
+            "Domains of AI and Machine Learning"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gold",
+      "name": "GOLD",
+      "description": "Classic creative suite with LOGO, Movie Maker, SketchUp, Flash, Lego Digital Designer & VB 2010 (Class 1 to 8)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Compexplore, Paint, Wordpad",
+          "chapters": [
+            "Exploring the World of Computers",
+            "Types of Computers",
+            "Mouse and its Types",
+            "Learn to use the Mouse using Paint",
+            "Mouse Handling Skills using Paint",
+            "Tools",
+            "Keyboard & its Types",
+            "Learn to use the Keyboard using",
+            "Wordpad"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Devices, Tux Paint, WordPad",
+          "chapters": [
+            "The Devices",
+            "Input Devices",
+            "Output Devices",
+            "Storage Devices",
+            "Knowing Tux paint",
+            "Color Grafix",
+            "Creating Magic",
+            "Other Tools",
+            "Story Writing using WordPad"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "LOGO, AI Mathemagic, Stick Figures",
+          "chapters": [
+            "Development of Electronic Computers",
+            "Artificial Intelligence",
+            "AI - Mathemagic",
+            "Computer Program and LOGO Screen",
+            "Commando de Turtle",
+            "The Turtle Pen",
+            "Fun with Maths in LOGO",
+            "Knowing about a Stick Figure",
+            "Animating Stick Figures"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Windows 10, Robo, Word & PowerPoint 2013",
+          "chapters": [
+            "Knowing Windows 10",
+            "All about the Internet",
+            "Simply Animate",
+            "Text Animations",
+            "The Robo World",
+            "Commanding the Robo",
+            "Robologic",
+            "Creating Colorful Text using Word 2013",
+            "Creating Simple Presentations using",
+            "PowerPoint 2013"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Movie Maker, Office 2013, Basic Programming",
+          "chapters": [
+            "Creating and Editing Movies",
+            "Effects and Transitions",
+            "Photomontage using Windows Movie Maker",
+            "\"To do list\" using Word 2013",
+            "Animating Pictures and Text using",
+            "PowerPoint 2013",
+            "My Files & Folders",
+            "All about Programming",
+            "Variables and Statements"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Security, HTML, SketchUp 3D, Excel, Flash",
+          "chapters": [
+            "Threats to Computer Security",
+            "Security Measures to protect your PC",
+            "The Art of HTML",
+            "Designing Forms",
+            "Exploring SketchUp and its Tools",
+            "3D Drawing",
+            "Designing Creative Flyers",
+            "Excel in Excel 2013",
+            "Flash & Tools",
+            "Animation at its Best"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Expression Web 4, Lego Digital Designer, Small Basic",
+          "chapters": [
+            "Creating Web pages",
+            "Creating Web sites",
+            "Unleash your Imaginations",
+            "I'm an Aerospace Engineer",
+            "Greeting Card and Poster",
+            "I'm a Cricket Analyst",
+            "Presenting my Ideas Visually",
+            "Smart Programming",
+            "Fun with Compu Maths",
+            "Program as you Like",
+            "Grafix Fun"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "Animated GIFs, VB 2010, Mobile OS",
+          "chapters": [
+            "Becoming a Computer Artist",
+            "Designer skills",
+            "Creating Animated GIFs",
+            "VB 2010 Environment",
+            "Data types and Tools",
+            "Design & Program using Control Statements",
+            "Impact of IT in the society",
+            "Mobile OS and its Types",
+            "General Office Applications"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "icse",
+      "name": "ICSE",
+      "description": "ICSE-aligned ICT curriculum including Class 9 Java with BlueJ (Class 1 to 9)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computer Basics, Mouse, Keyboard & Storage",
+          "chapters": [
+            "Computer - A Machine",
+            "Uses of a Computer",
+            "Parts of a Computer",
+            "Using Computers - Do's and Don'ts",
+            "Computer Mouse",
+            "Computer Keyboard",
+            "Storage Devices"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "I/O Devices, Paint & File Management",
+          "chapters": [
+            "Computer - An Electronic Device",
+            "Role of Computers",
+            "Input and Output Devices",
+            "Keyboard - Special Keys",
+            "Mouse - An Input Device",
+            "Introduction to Paint",
+            "File Management - An Introduction"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "GUI OS, Word Processor, Internet & Paint",
+          "chapters": [
+            "A Computer System",
+            "GUI Operating System - An Introduction",
+            "Word Processor - An Introduction",
+            "The Internet - An Introduction",
+            "Fun with Paint",
+            "File Management - Organization of Folders"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Memory, Desktop Mgmt, Presentation & Logic",
+          "chapters": [
+            "Computers - Storage and Memory Devices",
+            "GUI - Operating System - Desktop Management",
+            "Tools of Word Processor",
+            "The Internet - Web Browser",
+            "Presentation Software - An Introduction",
+            "Step Wise Thinking",
+            "Features of File Management"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Evolution, Software, Scratch & Internet",
+          "chapters": [
+            "Evolution of Computers",
+            "Types of Software",
+            "Advanced Features of Word Processor",
+            "Presentation Software - Special Effects",
+            "An Introduction to Scratch Programming",
+            "Internet Services"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "Computer Languages, Mail Merge, Scratch, HTML",
+          "chapters": [
+            "Categories of Computers & Computer Languages",
+            "File Management - Organization of Data",
+            "Word Processor - Tabular Presentation",
+            "Word Processor - Mail Merge",
+            "Presentation - Visual Effects",
+            "Scratch Programming - Introduction to Game Creation",
+            "HTML - An Introduction",
+            "Internet - Online Surfing"
+          ]
+        },
+        {
+          "grade": 7,
+          "label": "Class 7",
+          "levelLabel": "Middle",
+          "focusArea": "Number System, Virus, Spreadsheets, DBMS, HTML",
+          "chapters": [
+            "Computer - Hardware Components",
+            "Number System - An Introduction",
+            "Computer Virus",
+            "Ethics and Safety Measures in Computing",
+            "Spreadsheets - An Introduction",
+            "Database and DBMS - An Introduction",
+            "HTML - Advanced Features"
+          ]
+        },
+        {
+          "grade": 8,
+          "label": "Class 8",
+          "levelLabel": "Middle",
+          "focusArea": "OS & GUI, Flowcharts, Coding, App Dev & Networks",
+          "chapters": [
+            "Operating System (OS) and Graphical User Interface (GUI) - Role and Functions",
+            "Spreadsheet - Functions and Charts",
+            "Algorithms and Flowcharts",
+            "Program Coding",
+            "App Development",
+            "Networks"
+          ]
+        },
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "Computer Applications with BlueJ (Java)",
+          "chapters": [
+            "Introduction to Object Oriented Programming Concepts & Java",
+            "Elementary Concepts of Objects & Classes",
+            "Values & Data types",
+            "Operators in Java",
+            "Input in Java",
+            "Mathematical Library Methods",
+            "Conditional Constructs in Java",
+            "Iterative Constructs in Java",
+            "Nested for Loops",
+            "Computing & Ethics"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-applications",
+      "name": "IT APPLICATIONS",
+      "description": "Subject-integrated MS Office Word, Excel & PowerPoint (Level 1 to 6)",
+      "gradeType": "level",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Level 1",
+          "levelLabel": "Primary",
+          "focusArea": "MS Office 2010 Basics",
+          "chapters": [
+            "Hooked up with MS Word 2010",
+            "Editing Document",
+            "Formatting Text",
+            "Excel Basics",
+            "Editing Worksheet",
+            "Working with Sheets",
+            "PowerPoint Basics",
+            "Slide Basics & its Design",
+            "Inserting ClipArt"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Level 2",
+          "levelLabel": "Primary",
+          "focusArea": "MS Office 2010 Styling & Slides",
+          "chapters": [
+            "Making Text Awesome",
+            "Text Alignment",
+            "Listing in Style",
+            "Making Worksheets Awesome",
+            "Working with Cells",
+            "PowerPoint Basics",
+            "Working with Images",
+            "Presenting the Slide Show"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Level 3",
+          "levelLabel": "Primary",
+          "focusArea": "Tables, Graphs, Functions & SmartArt",
+          "chapters": [
+            "Picturesque",
+            "Making Classic Data Tables",
+            "Creating Graphs in Word Document",
+            "More with Rows & Columns",
+            "Basic Functions",
+            "Inserting Pictures in Excel",
+            "SmartArt",
+            "WordArt & Transition in PowerPoint",
+            "Creating a Movie"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Level 4",
+          "levelLabel": "Middle",
+          "focusArea": "MS Office 2013 Shapes & Animations",
+          "chapters": [
+            "Creating Stunning Shapes and Text",
+            "WordArt in Text box",
+            "Inserting ClipArt and Pictures",
+            "Working with Worksheets",
+            "Tasks with Text & Objects",
+            "Animating Text & Objects"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Level 5",
+          "levelLabel": "Middle",
+          "focusArea": "Sorting, Filtering, Charts & Audio/Video",
+          "chapters": [
+            "Visual Enchanting",
+            "Basic Sorting",
+            "Filtering",
+            "Charts",
+            "Basic Image Formatting",
+            "Working with Shapes",
+            "Working with Tables",
+            "Tasks with Audio & Video"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Level 6",
+          "levelLabel": "Middle",
+          "focusArea": "Mail Merge, Formulas, Hyperlinks & Animations",
+          "chapters": [
+            "Making Classic Data Tables",
+            "Smart & Cool Graphics on the make",
+            "Page Layout and Formatting",
+            "Mail Merge",
+            "Working with Formulas",
+            "More on Functions",
+            "Charts",
+            "Charts (PowerPoint)",
+            "Working with Audio and Hyperlinks",
+            "Working with Animations & Transitions",
+            "Slide Show your Presentation"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-402",
+      "name": "IT 402",
+      "description": "CBSE Skill Education IT 402 — Employability & Subject Specific Skills (Class 9 & 10)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 9,
+          "label": "Class 9",
+          "levelLabel": "Senior",
+          "focusArea": "Employability Skills I & IT-ITeS / Office",
+          "chapters": [
+            "Communication Skills - I",
+            "Self Management Skills - I",
+            "ICT Skills - I",
+            "Entrepreneurial Skills - I",
+            "Green Skills - I",
+            "Introduction to IT-ITeS Industry",
+            "Data Entry & Keyboarding Skills",
+            "Digital Documentation",
+            "Electronic Spreadsheet",
+            "Digital Presentation"
+          ]
+        },
+        {
+          "grade": 10,
+          "label": "Class 10",
+          "levelLabel": "Senior",
+          "focusArea": "Employability Skills II & LibreOffice Suite",
+          "chapters": [
+            "Communication Skills - II",
+            "Self Management Skills - II",
+            "Information & Communication Technology Skills - II",
+            "Entrepreneurial Skills - II",
+            "Green Skills - II",
+            "Digital Documentation (Advanced) Using Libreoffice Writer",
+            "Electronic Spreadsheet (Advanced) Using Libreoffice Calc",
+            "Database Management System Using Libreoffice Base",
+            "Maintain Healthy, Safe and Secure Working Environment"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "premium",
+      "name": "PREMIUM",
+      "description": "Enhanced Primary ICT with SketchPad 3D, Stick Animator, LOGO, RoboMind & Scratch (Class 1 to 5)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Compexplorer, Mouse, WordPad",
+          "chapters": [
+            "Exploring the World of Computers",
+            "Types of Computers",
+            "Mouse and its Types",
+            "Parts of Mouse & its Usage",
+            "Mousexerices",
+            "Keyboard and its Types",
+            "Working with WordPad",
+            "Create & Open"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Computers In & Out, Tux Paint, Typing",
+          "chapters": [
+            "Working of a Computer",
+            "Input Devices - Desktop, Laptop",
+            "Output Devices",
+            "Storage Devices",
+            "Knowing Tux Paint",
+            "Drawing Tools",
+            "Stories and Cartoons with Stamps",
+            "Design as you like",
+            "Develop your Typing Skills",
+            "Editing Skills"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Word 2013, SketchPad 3D, Stick Animator",
+          "chapters": [
+            "Hardware & Software",
+            "Word Processing",
+            "Word Grafix",
+            "Editing in MS Word 2013",
+            "Exploring SketchUp and its Tools",
+            "3D Drawing",
+            "Drawing & Animating Stickman",
+            "Adding Background to the Animation"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "PowerPoint 2013, Smart Art & LOGO",
+          "chapters": [
+            "Technologies inside the Computer",
+            "Generations of Computers & Digital",
+            "Lifestyle",
+            "Knowing Windows 7",
+            "Creating Simple Presentations using PowerPoint 2013",
+            "Animating Pictures and Text using PowerPoint 2013",
+            "PowerPoint Mini Projects",
+            "Smart Art",
+            "Becoming a Computer Artist",
+            "Computer Program & LOGO screen",
+            "Commando de Turtle",
+            "The Turtle Pen"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Excel 2013, Collage, RoboMind & Scratch",
+          "chapters": [
+            "Operating Systems for PCs",
+            "Operating Systems for Mobile Devices",
+            "Introduction to Internet",
+            "Excel in Excel 2013",
+            "Charts in Excel 2013",
+            "Creating Collages",
+            "Practice Collaging",
+            "Tips & Tricks in Animation",
+            "The ROBO World",
+            "Commanding the ROBO",
+            "Robologic",
+            "Astute Researcher",
+            "Scratch Programming",
+            "More on Scratch Programming"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "coding",
+      "name": "CODING",
+      "description": "Dedicated Coding track: KidPix, Kudo, Scratch 3.0, Robomind & ALICE (Class 1 to 6)",
+      "gradeType": "class",
+      "grades": [
+        {
+          "grade": 1,
+          "label": "Class 1",
+          "levelLabel": "Primary",
+          "focusArea": "Computer Basics, Digi Docs & KidPix",
+          "chapters": [
+            "Computer - Introduction & Parts",
+            "Exploring Keyboard",
+            "Digi Docs",
+            "Exploring Mouse",
+            "KidPix",
+            "More on KidPix"
+          ]
+        },
+        {
+          "grade": 2,
+          "label": "Class 2",
+          "levelLabel": "Primary",
+          "focusArea": "Word 2013, Windows 10 & Stick Figures",
+          "chapters": [
+            "Working of Computer",
+            "MS Word 2013",
+            "More on MS Word 2013",
+            "Introduction to Windows 10",
+            "Stick Figures",
+            "Animating Stick Figures"
+          ]
+        },
+        {
+          "grade": 3,
+          "label": "Class 3",
+          "levelLabel": "Primary",
+          "focusArea": "Kudo 3D Game Programming",
+          "chapters": [
+            "Introduction to Simple step-by-step problem solving approach",
+            "More on Program development",
+            "Exploring KUDO",
+            "Adding and Editing Characters in Kudo",
+            "Adding and Editing Objects in Kudo",
+            "Running the Code in Kudo"
+          ]
+        },
+        {
+          "grade": 4,
+          "label": "Class 4",
+          "levelLabel": "Primary",
+          "focusArea": "Scratch 3.0",
+          "chapters": [
+            "Computational Thinking & Problem Solving",
+            "Movement of Sprites",
+            "Sound & Pen",
+            "Events & Controls",
+            "Sensing & Data",
+            "Operators"
+          ]
+        },
+        {
+          "grade": 5,
+          "label": "Class 5",
+          "levelLabel": "Primary",
+          "focusArea": "Robomind & LEGO",
+          "chapters": [
+            "Computational Thinking",
+            "The Robo World",
+            "Think and Command",
+            "Decisions & Loops",
+            "Your Maps",
+            "Advanced Maps & LEGO"
+          ]
+        },
+        {
+          "grade": 6,
+          "label": "Class 6",
+          "levelLabel": "Middle",
+          "focusArea": "ALICE 3D Programming",
+          "chapters": [
+            "Introduction for Algorithms & Flowcharts",
+            "Introduction to ALICE",
+            "Scene Building",
+            "Building a program",
+            "Control Structures - \"Do Together\"",
+            "Making Procedural Methods"
+          ]
+        }
+      ]
+    }
+  ],
+  "eliteModules": [
+    {
+      "id": "elite-python",
+      "name": "Python",
+      "levelLabel": "Senior",
+      "focusArea": "Complete Python OOP & File Handling",
+      "chapters": [
+        "An Introduction",
+        "Strings",
+        "Lists",
+        "Flow Control",
+        "Loops",
+        "List Manipulation",
+        "Dictionaries",
+        "Functions",
+        "Object Oriented Concepts made easy",
+        "Class, Objects & Constructors",
+        "Inheritance",
+        "File Handling"
+      ]
+    },
+    {
+      "id": "elite-php",
+      "name": "PHP",
+      "levelLabel": "Senior",
+      "focusArea": "Server-side Web Scripting with PHP",
+      "chapters": [
+        "Getting started with PHP",
+        "Basics of PHP",
+        "Loops",
+        "Arrays",
+        "Form handling in PHP",
+        "Form validation"
+      ]
+    },
+    {
+      "id": "elite-c",
+      "name": "C Programming",
+      "levelLabel": "Senior",
+      "focusArea": "Procedural C & C using Android",
+      "chapters": [
+        "First Steps in C",
+        "Operators",
+        "Conditional Statements in C",
+        "Loops",
+        "Arrays and Strings",
+        "Functions",
+        "C using Android"
+      ]
+    },
+    {
+      "id": "elite-cpp",
+      "name": "C++ Programming",
+      "levelLabel": "Senior",
+      "focusArea": "Object-Oriented C++ & Android",
+      "chapters": [
+        "Object Oriented Concepts made Easy",
+        "Basics of C++",
+        "Introduction to Program Development",
+        "Structures & Functions",
+        "Programming in Classes & Objects",
+        "Inheritance & its Types",
+        "Polymorphism & Overloading",
+        "Abstraction & Encapsulation with Access Specifiers",
+        "C++ Using Android"
+      ]
+    },
+    {
+      "id": "elite-sql-ds",
+      "name": "SQL & Data Science",
+      "levelLabel": "Senior",
+      "focusArea": "Relational Databases & Data Science",
+      "chapters": [
+        "Introduction to SQL",
+        "Creating Databases & Tables",
+        "Data Insertion & Selection Operation",
+        "Data Ordering and Manipulation",
+        "Joining Tables",
+        "Advanced SQL Operations - Part 1",
+        "Advanced SQL Operations - Part 2",
+        "Introduction to Data Science",
+        "More on Data Science"
+      ]
+    },
+    {
+      "id": "elite-html5-js",
+      "name": "HTML5 & JS",
+      "levelLabel": "Middle",
+      "focusArea": "Modern HTML5, CSS & JavaScript",
+      "chapters": [
+        "First Steps in HTML",
+        "Styling & Text Formatting",
+        "Cascading Style Sheets",
+        "Lists & Tables",
+        "Links & Images",
+        "Form & Form Elements",
+        "Semantic Elements",
+        "Basics of Java Script",
+        "Loops & Events"
+      ]
+    },
+    {
+      "id": "elite-vb-access",
+      "name": "VB 2010 & MS Access 2010",
+      "levelLabel": "Senior",
+      "focusArea": "Visual Basic & Database Apps",
+      "chapters": [
+        "VB 2010 Environment",
+        "Data Types & Tools in VB",
+        "Tools, Control Statements & Loops in VB",
+        "Creating Apps",
+        "Database using Microsoft Access 2010",
+        "Tables in MS Access 2010",
+        "Queries in MS Access 2010",
+        "Forms in MS Access 2010",
+        "Reports in MS Access 2010",
+        "Making Connections"
+      ]
+    },
+    {
+      "id": "elite-robomind",
+      "name": "Robomind",
+      "levelLabel": "Primary",
+      "focusArea": "Computational Thinking & Robotics",
+      "chapters": [
+        "Computational Thinking",
+        "The Robo World",
+        "Think and Command",
+        "Decisions & Loops",
+        "Your Maps",
+        "Advanced Maps & LEGO"
+      ]
+    },
+    {
+      "id": "elite-scratch",
+      "name": "Scratch",
+      "levelLabel": "Primary",
+      "focusArea": "Block Coding & Interactive Sprites",
+      "chapters": [
+        "Computational Thinking & Problem Solving",
+        "Movement of Sprites",
+        "Sound & Pen",
+        "Events & Controls",
+        "Sensing & Data",
+        "Operators"
+      ]
+    },
+    {
+      "id": "elite-stick-animator",
+      "name": "Stick Animator",
+      "levelLabel": "Primary",
+      "focusArea": "2D Animation with Stykz & ICE",
+      "chapters": [
+        "Drawing & Animating Stickman",
+        "Adding Background to the Animation",
+        "Tips & Tricks in Animation",
+        "Visual Thinking",
+        "Animation with Stykz",
+        "Sketching in Stykz with Simple Movements",
+        "ICE - Import Create Export"
+      ]
+    },
+    {
+      "id": "elite-ns-ai-python",
+      "name": "Number System, AI & Python",
+      "levelLabel": "Middle",
+      "focusArea": "Foundations of Computing, AI & Python",
+      "chapters": [
+        "Number System (Data Representation, Arithmetic, Logical Operators)",
+        "Artificial Intelligence (Intro, Applications, Project Cycle, Domains, Ethics)",
+        "Python (Introduction & Data Types)"
+      ]
+    },
+    {
+      "id": "elite-scratch-simplified",
+      "name": "Scratch Simplified",
+      "levelLabel": "Primary",
+      "focusArea": "Beginner Block Programming",
+      "chapters": [
+        "Introduction to Programming",
+        "Motion of Sprites",
+        "Looks of Sprites",
+        "Sound and Pen"
+      ]
+    },
+    {
+      "id": "elite-stick-simplified",
+      "name": "Stick Animator Simplified",
+      "levelLabel": "Primary",
+      "focusArea": "Beginner Stick Figure Animation",
+      "chapters": [
+        "Visual Thinking - Stick Figures",
+        "Drawing & Animating Stickman",
+        "Adding Background to Animation"
+      ]
+    },
+    {
+      "id": "elite-html5",
+      "name": "HTML5",
+      "levelLabel": "Middle",
+      "focusArea": "Core HTML5 Page Design",
+      "chapters": [
+        "First Steps in HTML",
+        "Styling & Text Formatting",
+        "Lists & Tables",
+        "Links & Images"
+      ]
+    },
+    {
+      "id": "elite-photoshop",
+      "name": "Photoshop",
+      "levelLabel": "Middle",
+      "focusArea": "Digital Photo & Text Effects",
+      "chapters": [
+        "Exploring the Interface",
+        "Common Editing Skills",
+        "The Tools Panel",
+        "Digital Photo Effects",
+        "Digital Text Effects"
+      ]
+    },
+    {
+      "id": "elite-flash",
+      "name": "Flash",
+      "levelLabel": "Middle",
+      "focusArea": "2D Vector Animation & Tweening",
+      "chapters": [
+        "Flash & Tools",
+        "Animation Techniques",
+        "Tweening",
+        "Real - Life Animations",
+        "Flash Effects & Buttons"
+      ]
+    },
+    {
+      "id": "elite-coreldraw",
+      "name": "CorelDRAW",
+      "levelLabel": "Middle",
+      "focusArea": "Vector Graphics & Tracing",
+      "chapters": [
+        "Basics of CorelDRAW X6",
+        "Design your Business",
+        "Design your own things",
+        "Art of Tracing"
+      ]
+    }
+  ]
+}
