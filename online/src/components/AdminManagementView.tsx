@@ -25,6 +25,7 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
 }) => {
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('admin');
   const [saving, setSaving] = useState(false);
@@ -43,7 +44,8 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
         body: JSON.stringify({
           fullName: fullName.trim(),
           username: username.trim(),
-          password,
+          email: email.trim() || undefined,
+          password: password || undefined,
           role,
         }),
       });
@@ -52,6 +54,7 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
 
       setFullName('');
       setUsername('');
+      setEmail('');
       setPassword('');
       setRole('admin');
       setSuccess(
@@ -155,7 +158,19 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
           </div>
           <div>
             <label className="mb-1 block text-[11px] font-bold text-slate-600 uppercase">
-              Password *
+              Microsoft Email (Optional)
+            </label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="e.g., admin@technoschool.in"
+              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:border-[#009688] focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-slate-600 uppercase">
+              Password {email.trim() ? '(Optional for Microsoft SSO)' : '*'}
             </label>
             <input
               type="password"
@@ -163,7 +178,7 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Set login password"
               className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold focus:border-[#009688] focus:outline-none"
-              required
+              required={!email.trim()}
             />
           </div>
 
@@ -248,6 +263,12 @@ export const AdminManagementView: React.FC<AdminManagementViewProps> = ({
                     </div>
                     <div className="text-xs text-slate-500">
                       Username: <code className="font-bold text-slate-700">{u.username}</code>
+                      {u.email && (
+                        <>
+                          {' '}• Microsoft:{' '}
+                          <code className="font-bold text-indigo-700">{u.email}</code>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

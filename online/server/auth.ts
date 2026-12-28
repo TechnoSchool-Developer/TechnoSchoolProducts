@@ -14,7 +14,7 @@ export interface SessionInfo {
 const SESSION_SECRET =
   process.env.SESSION_SECRET || 'technoschool-enterprise-portal-hmac-secret-2026';
 
-function signSession(session: SessionInfo): string {
+export function signSession(session: SessionInfo): string {
   const payload = Buffer.from(JSON.stringify(session), 'utf-8').toString('base64url');
   const sig = crypto
     .createHmac('sha256', SESSION_SECRET)

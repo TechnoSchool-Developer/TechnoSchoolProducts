@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
   Eye,
@@ -23,6 +23,31 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [msConfigured, setMsConfigured] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const msError = params.get('ms_error');
+    if (msError) {
+      setError(msError);
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    fetch('/api/auth/providers')
+      .then((r) => (r.ok ? r.json() : { microsoft: false }))
+      .then((d: { microsoft?: boolean }) => setMsConfigured(Boolean(d.microsoft)))
+      .catch(() => setMsConfigured(false));
+  }, []);
+
+  const handleMicrosoftSignIn = () => {
+    setError(null);
+    if (msConfigured === false) {
+      setError(
+        'Microsoft Sign-In is not configured yet. Add MICROSOFT_CLIENT_ID and MICROSOFT_CLIENT_SECRET in Vercel Environment Variables.'
+      );
+      return;
+    }
+    window.location.href = '/api/auth/microsoft';
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -207,7 +232,29 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
             </button>
           </form>
 
-          <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-[11px] text-slate-500">
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200" />
+            <span className="text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+              or continue with
+            </span>
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleMicrosoftSignIn}
+            className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white py-3 text-sm font-bold text-slate-800 shadow-xs transition hover:border-slate-400 hover:bg-slate-50"
+          >
+            <svg className="h-4.5 w-4.5" viewBox="0 0 21 21" aria-hidden="true">
+              <rect x="1" y="1" width="9" height="9" fill="#F25022" />
+              <rect x="11" y="1" width="9" height="9" fill="#7FBA00" />
+              <rect x="1" y="11" width="9" height="9" fill="#00A4EF" />
+              <rect x="11" y="11" width="9" height="9" fill="#FFB900" />
+            </svg>
+            <span>Sign in with Microsoft</span>
+          </button>
+
+          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-[11px] text-slate-500">
             Super Admin default: <code className="font-bold text-slate-700">admin</code> /{' '}
             <code className="font-bold text-slate-700">techno@2026</code>
           </div>

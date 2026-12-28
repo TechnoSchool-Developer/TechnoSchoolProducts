@@ -49,9 +49,11 @@ export type UserRole = 'super_admin' | 'admin';
 export interface UserRecord {
   id: string;
   username: string;
+  email?: string;
   fullName: string;
   passwordHash: string;
   role: UserRole;
+  authProvider?: 'local' | 'microsoft';
   active: boolean;
   createdAt: string;
 }
@@ -59,8 +61,10 @@ export interface UserRecord {
 export interface PublicUser {
   id: string;
   username: string;
+  email?: string;
   fullName: string;
   role: UserRole;
+  authProvider?: 'local' | 'microsoft';
   active: boolean;
   createdAt: string;
 }

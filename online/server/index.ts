@@ -43,6 +43,11 @@ import {
   saveSchools,
 } from './store.ts';
 import { createUserAccount, loadUsers, saveUsers, toPublicUser } from './users.ts';
+import {
+  handleMicrosoftAuthStart,
+  handleMicrosoftCallback,
+  isMicrosoftConfigured,
+} from './microsoft.ts';
 import { CATALOG_PATH, DIST_DIR, EXAMS_STORE_DIR, IS_VERCEL } from './paths.ts';
 
 const PORT = Number(process.env.PORT) || 4100;
@@ -63,6 +68,11 @@ function loadCatalog(): CatalogData {
 app.post('/api/auth/login', handleLogin);
 app.post('/api/auth/logout', handleLogout);
 app.get('/api/auth/me', handleMe);
+app.get('/api/auth/providers', (_req, res) => {
+  res.json({ microsoft: isMicrosoftConfigured() });
+});
+app.get('/api/auth/microsoft', handleMicrosoftAuthStart);
+app.get('/api/auth/microsoft/callback', handleMicrosoftCallback);
 
 // Super Admin: Manage Admins & Users
 app.get('/api/users', requireSuperAdmin, (_req, res) => {
@@ -71,14 +81,16 @@ app.get('/api/users', requireSuperAdmin, (_req, res) => {
 
 app.post('/api/users', requireSuperAdmin, (req, res) => {
   try {
-    const { username, fullName, password, role } = req.body as {
+    const { username, email, fullName, password, role } = req.body as {
       username: string;
+      email?: string;
       fullName: string;
-      password: string;
+      password?: string;
       role?: 'super_admin' | 'admin';
     };
     const created = createUserAccount({
       username,
+      email,
       fullName,
       password,
       role: role || 'admin',

@@ -12,8 +12,10 @@ export function toPublicUser(u: UserRecord): PublicUser {
   return {
     id: u.id,
     username: u.username,
+    email: u.email,
     fullName: u.fullName,
     role: u.role,
+    authProvider: u.authProvider || 'local',
     active: u.active,
     createdAt: u.createdAt,
   };
@@ -47,17 +49,24 @@ export function saveUsers(users: UserRecord[]): void {
 
 export function createUserAccount(params: {
   username: string;
+  email?: string;
   fullName: string;
-  password: string;
+  password?: string;
   role?: UserRole;
+  authProvider?: 'local' | 'microsoft';
 }): UserRecord {
   const users = loadUsers();
   const norm = params.username.trim().toLowerCase();
-  if (!norm || !params.password) {
-    throw new Error('Username and password are required.');
+  const normEmail = params.email ? params.email.trim().toLowerCase() : undefined;
+  const isMicrosoftOnly = Boolean(normEmail && !params.password);
+  if (!norm || (!params.password && !normEmail)) {
+    throw new Error('Username and password (or Microsoft email) are required.');
   }
   if (users.some((u) => u.username.toLowerCase() === norm)) {
     throw new Error(`Username "${params.username}" already exists.`);
+  }
+  if (normEmail && users.some((u) => u.email?.toLowerCase() === normEmail)) {
+    throw new Error(`Microsoft email "${params.email}" is already linked to an account.`);
   }
   const record: UserRecord = {
     id: `USR-${String(users.length + 1).padStart(3, '0')}-${crypto
@@ -65,9 +74,11 @@ export function createUserAccount(params: {
       .toString('hex')
       .toUpperCase()}`,
     username: params.username.trim(),
+    email: normEmail,
     fullName: params.fullName.trim() || params.username.trim(),
-    passwordHash: hashPassword(params.password),
+    passwordHash: hashPassword(params.password || crypto.randomBytes(24).toString('hex')),
     role: params.role || 'admin',
+    authProvider: params.authProvider || (isMicrosoftOnly ? 'microsoft' : 'local'),
     active: true,
     createdAt: new Date().toISOString(),
   };

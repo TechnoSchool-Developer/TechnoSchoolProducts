@@ -156,6 +156,29 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const msToken = params.get('ms_token');
+    if (!msToken) return;
+    window.history.replaceState({}, '', window.location.pathname);
+    fetch('/api/auth/me', {
+      headers: { 'x-admin-token': msToken },
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.ok) {
+          handleLogin({
+            token: msToken,
+            userId: data.userId,
+            username: data.username,
+            fullName: data.fullName,
+            role: data.role,
+          });
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     loadAll();
   }, [session?.token]);
 

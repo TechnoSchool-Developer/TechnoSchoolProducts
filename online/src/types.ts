@@ -52,8 +52,10 @@ export interface AuthSession {
 export interface PublicUser {
   id: string;
   username: string;
+  email?: string;
   fullName: string;
   role: UserRole;
+  authProvider?: 'local' | 'microsoft';
   active: boolean;
   createdAt: string;
 }
