@@ -43,10 +43,9 @@ import {
   saveSchools,
 } from './store.ts';
 import { createUserAccount, loadUsers, saveUsers, toPublicUser } from './users.ts';
+import { CATALOG_PATH, DIST_DIR, EXAMS_STORE_DIR, IS_VERCEL } from './paths.ts';
 
-const PORT = 4100;
-const CATALOG_PATH = 'E:\\Techno School\\Online-app\\data\\catalog.json';
-const EXAMS_STORE_DIR = 'E:\\Techno School\\Online-app\\data\\exams';
+const PORT = Number(process.env.PORT) || 4100;
 const OFFLINE_EXAM_IMAGES_DIR = 'E:\\Techno School\\Offline-app\\content\\exam-images';
 
 const app = express();
@@ -714,11 +713,14 @@ app.post('/api/builds/:jobId/reveal', requireAuth, (req, res) => {
   }
 });
 
-const distDir = path.join('E:\\Techno School\\Online-app', 'dist');
-if (fs.existsSync(distDir)) {
-  app.use(express.static(distDir));
+if (!IS_VERCEL && fs.existsSync(DIST_DIR)) {
+  app.use(express.static(DIST_DIR));
 }
 
-app.listen(PORT, () => {
-  console.log(`TechnoSchool Online-app server running on http://localhost:${PORT}`);
-});
+if (!IS_VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`TechnoSchool Online-app server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

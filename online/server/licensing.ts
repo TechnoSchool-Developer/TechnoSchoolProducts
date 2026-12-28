@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-
-const KEYS_FILE = 'E:\\Techno School\\Online-app\\data\\license-keys.json';
+import { KEYS_FILE } from './paths.ts';
 
 interface LicenseKeyPair {
   publicKeyPem: string;

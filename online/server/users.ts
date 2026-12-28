@@ -2,8 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { PublicUser, UserRecord, UserRole } from './types.ts';
-
-const USERS_FILE = 'E:\\Techno School\\Online-app\\data\\users.json';
+import { USERS_FILE } from './paths.ts';
 
 export function hashPassword(password: string): string {
   return crypto.createHash('sha256').update(password).digest('hex');

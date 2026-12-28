@@ -11,7 +11,35 @@ export interface SessionInfo {
   createdAt: number;
 }
 
-const activeTokens = new Map<string, SessionInfo>();
+const SESSION_SECRET =
+  process.env.SESSION_SECRET || 'technoschool-enterprise-portal-hmac-secret-2026';
+
+function signSession(session: SessionInfo): string {
+  const payload = Buffer.from(JSON.stringify(session), 'utf-8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SESSION_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyToken(token: string): SessionInfo | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [payload, sig] = parts;
+    const expected = crypto
+      .createHmac('sha256', SESSION_SECRET)
+      .update(payload)
+      .digest('base64url');
+    const a = Buffer.from(sig);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+    return JSON.parse(Buffer.from(payload, 'base64url').toString('utf-8')) as SessionInfo;
+  } catch {
+    return null;
+  }
+}
 
 export function extractToken(req: Request): string | null {
   const header = req.headers['x-admin-token'];
@@ -24,7 +52,7 @@ export function extractToken(req: Request): string | null {
 export function getSession(req: Request): SessionInfo | null {
   const token = extractToken(req);
   if (!token) return null;
-  return activeTokens.get(token) || null;
+  return verifyToken(token);
 }
 
 export function handleLogin(req: Request, res: Response) {
@@ -49,7 +77,6 @@ export function handleLogin(req: Request, res: Response) {
     return;
   }
 
-  const token = crypto.randomBytes(24).toString('hex');
   const session: SessionInfo = {
     userId: user.id,
     username: user.username,
@@ -57,7 +84,7 @@ export function handleLogin(req: Request, res: Response) {
     role: user.role,
     createdAt: Date.now(),
   };
-  activeTokens.set(token, session);
+  const token = signSession(session);
 
   res.json({
     ok: true,
@@ -69,9 +96,7 @@ export function handleLogin(req: Request, res: Response) {
   });
 }
 
-export function handleLogout(req: Request, res: Response) {
-  const token = extractToken(req);
-  if (token) activeTokens.delete(token);
+export function handleLogout(_req: Request, res: Response) {
   res.json({ ok: true });
 }
 

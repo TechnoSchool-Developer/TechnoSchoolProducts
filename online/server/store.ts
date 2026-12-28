@@ -7,8 +7,7 @@ import {
   SchoolRecord,
   SeriesSelection,
 } from './types.ts';
-
-const SCHOOLS_FILE = 'E:\\Techno School\\Online-app\\data\\schools.json';
+import { SCHOOLS_FILE } from './paths.ts';
 
 export function computeOrderSignature(
   selections: SeriesSelection[],
