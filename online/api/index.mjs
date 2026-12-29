@@ -206,7 +206,7 @@ var __dirname = path.dirname(fileURLToPath(import.meta.url));
 var APP_ROOT = path.resolve(__dirname, "..");
 var IS_VERCEL = Boolean(process.env.VERCEL);
 var STATIC_DATA_DIR = path.join(APP_ROOT, "data");
-var WRITABLE_DATA_DIR = IS_VERCEL ? path.join("/tmp", "technoschool-data") : STATIC_DATA_DIR;
+var WRITABLE_DATA_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : IS_VERCEL ? path.join("/tmp", "technoschool-data") : STATIC_DATA_DIR;
 var CATALOG_PATH = path.join(STATIC_DATA_DIR, "catalog.json");
 var USERS_FILE = path.join(WRITABLE_DATA_DIR, "users.json");
 var SCHOOLS_FILE = path.join(WRITABLE_DATA_DIR, "schools.json");
@@ -1573,6 +1573,9 @@ var jobs = /* @__PURE__ */ new Map();
 function loadCatalog() {
   return JSON.parse(fs5.readFileSync(CATALOG_PATH, "utf-8"));
 }
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, service: "technoschool-online-api", timestamp: (/* @__PURE__ */ new Date()).toISOString() });
+});
 app.post("/api/auth/login", handleLogin);
 app.post("/api/auth/logout", handleLogout);
 app.get("/api/auth/me", handleMe);

@@ -9,7 +9,7 @@
     "dev:client": "vite --port 5174 --strictPort",
     "build:api": "esbuild server/index.ts --bundle --platform=node --format=esm --packages=external --outfile=api/index.mjs",
     "build": "tsc -b && vite build && npm run build:api",
-    "start": "tsx server/index.ts"
+    "start": "node api/index.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.2",

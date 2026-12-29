@@ -65,6 +65,9 @@ function loadCatalog(): CatalogData {
 }
 
 // Auth routes
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true, service: 'technoschool-online-api', timestamp: new Date().toISOString() });
+});
 app.post('/api/auth/login', handleLogin);
 app.post('/api/auth/logout', handleLogout);
 app.get('/api/auth/me', handleMe);

@@ -6,7 +6,9 @@ export const APP_ROOT = path.resolve(__dirname, '..');
 
 export const IS_VERCEL = Boolean(process.env.VERCEL);
 export const STATIC_DATA_DIR = path.join(APP_ROOT, 'data');
-export const WRITABLE_DATA_DIR = IS_VERCEL
+export const WRITABLE_DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : IS_VERCEL
   ? path.join('/tmp', 'technoschool-data')
   : STATIC_DATA_DIR;
 
