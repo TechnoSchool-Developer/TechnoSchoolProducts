@@ -46,6 +46,10 @@ import {
 } from './store.ts';
 import { createUserAccount, loadUsers, saveUsers, toPublicUser } from './users.ts';
 import {
+  buildSchoolKeysZip,
+  isLocalExeBuilderAvailable,
+} from './key-bundle.ts';
+import {
   handleMicrosoftAuthStart,
   handleMicrosoftCallback,
   isMicrosoftConfigured,
@@ -482,7 +486,9 @@ app.post('/api/schools/:id/build', requireAuth, (req, res) => {
   };
 
   const runner =
-    platform === 'android'
+    !isLocalExeBuilderAvailable()
+      ? buildSchoolKeysZip(jobId, school.schoolName, [school], onUpdate)
+      : platform === 'android'
       ? packageAndroidBundle(jobId, orderReq, catalog, onUpdate)
       : packageSchoolExe(jobId, orderReq, catalog, onUpdate);
 
@@ -541,17 +547,24 @@ app.post('/api/schools/shared-build', requireAuth, (req, res) => {
     examAttachments: rep.examAttachments,
   };
 
-  packageSharedBundle(
-    jobId,
-    schools.map((s) => ({ schoolName: s.schoolName, city: s.city })),
-    repOrder,
-    catalog,
-    rep.orderSignature,
-    (patch) => {
-      const current = jobs.get(jobId);
-      if (current) jobs.set(jobId, { ...current, ...patch });
-    }
-  ).catch((err) => {
+  const sharedRunner = !isLocalExeBuilderAvailable()
+    ? buildSchoolKeysZip(jobId, `Shared-${rep.orderSignature}`, schools, (patch) => {
+        const current = jobs.get(jobId);
+        if (current) jobs.set(jobId, { ...current, ...patch });
+      })
+    : packageSharedBundle(
+        jobId,
+        schools.map((s) => ({ schoolName: s.schoolName, city: s.city })),
+        repOrder,
+        catalog,
+        rep.orderSignature,
+        (patch) => {
+          const current = jobs.get(jobId);
+          if (current) jobs.set(jobId, { ...current, ...patch });
+        }
+      );
+
+  sharedRunner.catch((err) => {
     const current = jobs.get(jobId);
     if (current) {
       jobs.set(jobId, {
@@ -614,10 +627,17 @@ app.post('/api/executives/bulk-download', requireAuth, (req, res) => {
 
   jobs.set(jobId, job);
 
-  packageExecutiveBulkZip(jobId, targetExec, schools, catalog, (patch) => {
-    const current = jobs.get(jobId);
-    if (current) jobs.set(jobId, { ...current, ...patch });
-  }).catch((err) => {
+  const execRunner = !isLocalExeBuilderAvailable()
+    ? buildSchoolKeysZip(jobId, targetExec, schools, (patch) => {
+        const current = jobs.get(jobId);
+        if (current) jobs.set(jobId, { ...current, ...patch });
+      })
+    : packageExecutiveBulkZip(jobId, targetExec, schools, catalog, (patch) => {
+        const current = jobs.get(jobId);
+        if (current) jobs.set(jobId, { ...current, ...patch });
+      });
+
+  execRunner.catch((err) => {
     const current = jobs.get(jobId);
     if (current) {
       jobs.set(jobId, {
@@ -745,6 +765,10 @@ app.post('/api/builds/:jobId/reveal', requireAuth, (req, res) => {
   const job = jobs.get(req.params.jobId);
   if (!job || job.status !== 'ready' || !job.exePath || !fs.existsSync(job.exePath)) {
     res.status(404).json({ error: 'File not ready or missing on disk.' });
+    return;
+  }
+  if (process.platform !== 'win32') {
+    res.json({ ok: true, remote: true, fileName: job.exeFileName });
     return;
   }
   try {

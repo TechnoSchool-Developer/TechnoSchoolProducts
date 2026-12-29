@@ -17,6 +17,7 @@
     "@supabase/supabase-js": "^2.121.0",
     "cors": "^2.8.5",
     "express": "^5.1.0",
+    "jszip": "^3.10.2",
     "lucide-react": "^1.47.0",
     "multer": "^2.0.1",
     "react": "^19.2.4",

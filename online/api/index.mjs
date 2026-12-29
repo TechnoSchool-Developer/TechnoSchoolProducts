@@ -2,9 +2,9 @@
 import express from "express";
 import cors from "cors";
 import multer from "multer";
-import fs5 from "fs";
-import path6 from "path";
-import crypto7 from "crypto";
+import fs6 from "fs";
+import path7 from "path";
+import crypto8 from "crypto";
 import { spawn as spawn2 } from "child_process";
 
 // server/excel.ts
@@ -1550,8 +1550,141 @@ function removeExamFromSchool(schoolId, attachmentId) {
   return schools[idx];
 }
 
-// server/microsoft.ts
+// server/key-bundle.ts
+import fs5 from "fs";
+import path6 from "path";
 import crypto6 from "crypto";
+import JSZip from "jszip";
+var OFFLINE_APP_WIN_DIR = "E:\\Techno School\\Offline-app";
+function isLocalExeBuilderAvailable() {
+  return process.platform === "win32" && fs5.existsSync(path6.join(OFFLINE_APP_WIN_DIR, "package.json"));
+}
+function sanitizeName(raw, fallback) {
+  const cleaned = (raw || "").replace(/[<>:"/\\|?*]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 48);
+  return cleaned || fallback;
+}
+function buildSchoolKeyJson(sch, jobId) {
+  const defaultExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1e3).toISOString();
+  const offlineUser = sch.offlineUsername || "school";
+  const offlinePass = sch.offlinePassword || "1234";
+  const passwordHash = crypto6.createHash("sha256").update(offlinePass).digest("hex");
+  const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
+  const licenseExpiry = sch.licenseExpiry || defaultExpiry;
+  return {
+    offlineUser,
+    offlinePass,
+    maxSystems,
+    licenseExpiry,
+    payload: {
+      schoolId: sch.id,
+      schoolName: sch.schoolName,
+      city: sch.city || "",
+      executiveName: sch.executiveName || "",
+      orderId: jobId,
+      orderedSeriesSummary: sch.orderedSummary,
+      generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      auth: {
+        username: offlineUser,
+        passwordHash
+      },
+      license: {
+        required: true,
+        schoolId: sch.id,
+        maxSystems,
+        expiresAt: licenseExpiry,
+        publicKeyPem: getPublicKeyPem()
+      }
+    }
+  };
+}
+async function buildSchoolKeysZip(jobId, bundleTitle, schools, onUpdate) {
+  const safeTitle = sanitizeName(bundleTitle, "TechnoSchool");
+  const outDir = path6.join(WRITABLE_DATA_DIR, "key-bundles");
+  fs5.mkdirSync(outDir, { recursive: true });
+  const zip = new JSZip();
+  const rootFolder = zip.folder(safeTitle);
+  const summaryLines = [
+    `TechnoSchool Offline Suite \u2014 School Key Package`,
+    `Package:        ${bundleTitle}`,
+    `Total Schools:  ${schools.length}`,
+    `Generated:      ${(/* @__PURE__ */ new Date()).toISOString()}`,
+    `==========================================================`,
+    ``,
+    `HOW TO USE:`,
+    `1. Extract this zip next to the shared _App\\ folder.`,
+    `   Example:`,
+    `     ${safeTitle}\\`,
+    `       _App\\TechnoSchool.exe`,
+    `       <School Name>\\school-key.json`,
+    `       <School Name>\\Launch <School Name>.bat`,
+    `2. Double-click "Launch <School Name>.bat" to open that school.`,
+    `3. Activate each lab PC using its Machine ID in the online portal.`,
+    ``,
+    `SCHOOL LOGINS & LICENSE LIMITS:`,
+    `----------------------------------------------------------`,
+    ``
+  ];
+  const usedNames = /* @__PURE__ */ new Set();
+  schools.forEach((sch, idx) => {
+    let folderName = sanitizeName(sch.schoolName, sch.id);
+    let suffix = 2;
+    while (usedNames.has(folderName.toLowerCase())) {
+      folderName = `${sanitizeName(sch.schoolName, sch.id)} (${suffix++})`;
+    }
+    usedNames.add(folderName.toLowerCase());
+    const keyInfo = buildSchoolKeyJson(sch, jobId);
+    const schoolFolder = rootFolder.folder(folderName);
+    const batName = `Launch ${folderName}.bat`;
+    const batContent = `@echo off\r
+start "" "%~dp0..\\_App\\TechnoSchool.exe" --school-config="%~dp0school-key.json"\r
+`;
+    schoolFolder.file("school-key.json", JSON.stringify(keyInfo.payload, null, 2));
+    schoolFolder.file(batName, batContent);
+    schoolFolder.file(
+      "README.txt",
+      [
+        `School:       ${sch.schoolName}`,
+        `City:         ${sch.city || "N/A"}`,
+        `Order:        ${sch.orderedSummary}`,
+        `Offline User: ${keyInfo.offlineUser}`,
+        `Offline Pass: ${keyInfo.offlinePass}`,
+        `Max Systems:  ${keyInfo.maxSystems} PCs`,
+        `Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+        ``,
+        `Place this folder next to the shared _App\\ folder and double-click:`,
+        `  ${batName}`
+      ].join("\r\n")
+    );
+    summaryLines.push(
+      `${idx + 1}. ${sch.schoolName} (${sch.city || "N/A"})`,
+      `   Folder:       ${folderName}\\`,
+      `   Launcher:     ${batName}`,
+      `   Key File:     school-key.json`,
+      `   Order:        ${sch.orderedSummary}`,
+      `   Offline User: ${keyInfo.offlineUser}`,
+      `   Offline Pass: ${keyInfo.offlinePass}`,
+      `   Max Systems:  ${keyInfo.maxSystems} PCs`,
+      `   Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+      ``
+    );
+  });
+  rootFolder.file(`${safeTitle}-Logins-And-Limits.txt`, summaryLines.join("\r\n"));
+  const buffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
+  const zipFileName = `${safeTitle}-School-Keys.zip`;
+  const zipPath = path6.join(outDir, `${jobId}-${zipFileName}`);
+  fs5.writeFileSync(zipPath, buffer);
+  onUpdate({
+    status: "ready",
+    progress: 100,
+    message: `Instant School Key Package ready (${schools.length} school${schools.length === 1 ? "" : "s"})! Pair with shared _App\\ folder.`,
+    exePath: zipPath,
+    exeFileName: zipFileName,
+    exeSizeBytes: buffer.length
+  });
+}
+
+// server/microsoft.ts
+import crypto7 from "crypto";
 var STATE_SECRET = process.env.SESSION_SECRET || "technoschool-enterprise-portal-hmac-secret-2026";
 function getMicrosoftConfig(req) {
   const clientId = (process.env.MICROSOFT_CLIENT_ID || "").trim();
@@ -1575,10 +1708,10 @@ function isMicrosoftConfigured() {
 }
 function createStateToken() {
   const payload = Buffer.from(
-    JSON.stringify({ nonce: crypto6.randomBytes(12).toString("hex"), ts: Date.now() }),
+    JSON.stringify({ nonce: crypto7.randomBytes(12).toString("hex"), ts: Date.now() }),
     "utf-8"
   ).toString("base64url");
-  const sig = crypto6.createHmac("sha256", STATE_SECRET).update(payload).digest("base64url");
+  const sig = crypto7.createHmac("sha256", STATE_SECRET).update(payload).digest("base64url");
   return `${payload}.${sig}`;
 }
 function verifyStateToken(token) {
@@ -1586,10 +1719,10 @@ function verifyStateToken(token) {
     const parts = token.split(".");
     if (parts.length !== 2) return false;
     const [payload, sig] = parts;
-    const expected = crypto6.createHmac("sha256", STATE_SECRET).update(payload).digest("base64url");
+    const expected = crypto7.createHmac("sha256", STATE_SECRET).update(payload).digest("base64url");
     const a = Buffer.from(sig);
     const b = Buffer.from(expected);
-    if (a.length !== b.length || !crypto6.timingSafeEqual(a, b)) return false;
+    if (a.length !== b.length || !crypto7.timingSafeEqual(a, b)) return false;
     const data = JSON.parse(Buffer.from(payload, "base64url").toString("utf-8"));
     return Date.now() - data.ts < 15 * 60 * 1e3;
   } catch {
@@ -1689,7 +1822,7 @@ async function handleMicrosoftCallback(req, res) {
         username: email,
         email,
         fullName: displayName,
-        passwordHash: hashPassword(crypto6.randomBytes(24).toString("hex")),
+        passwordHash: hashPassword(crypto7.randomBytes(24).toString("hex")),
         role: isDesignatedSuperAdmin ? "super_admin" : "admin",
         authProvider: "microsoft",
         active: true,
@@ -1749,7 +1882,7 @@ app.use(async (_req, _res, next) => {
 var upload = multer({ storage: multer.memoryStorage() });
 var jobs = /* @__PURE__ */ new Map();
 function loadCatalog() {
-  return JSON.parse(fs5.readFileSync(CATALOG_PATH, "utf-8"));
+  return JSON.parse(fs6.readFileSync(CATALOG_PATH, "utf-8"));
 }
 app.get("/api/health", (_req, res) => {
   res.json({
@@ -1924,7 +2057,7 @@ app.post("/api/schools/:id/licenses/issue", requireAuth, (req, res) => {
     expiresAt: sch.licenseExpiry || defaultExpiry
   });
   const device = {
-    id: `DEV-${Date.now()}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`,
+    id: `DEV-${Date.now()}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`,
     machineId: normId,
     label: (label || `Lab PC ${activeCount + 1}`).trim(),
     key,
@@ -1969,29 +2102,29 @@ app.post("/api/schools/:id/exam-json", requireAuth, async (req, res) => {
   let raw = JSON.stringify(examJson, null, 2);
   const urls = [...new Set(raw.match(/https:\/\/learntechnoschool\.in\/api\/ckeditor-upload-images\/[^"\\]+/g) || [])];
   if (urls.length > 0) {
-    fs5.mkdirSync(OFFLINE_EXAM_IMAGES_DIR, { recursive: true });
+    fs6.mkdirSync(OFFLINE_EXAM_IMAGES_DIR, { recursive: true });
     for (const u of urls) {
-      const name = path6.basename(u);
-      const dest = path6.join(OFFLINE_EXAM_IMAGES_DIR, name);
+      const name = path7.basename(u);
+      const dest = path7.join(OFFLINE_EXAM_IMAGES_DIR, name);
       try {
-        if (!fs5.existsSync(dest)) {
+        if (!fs6.existsSync(dest)) {
           const resp = await fetch(u);
           if (resp.ok) {
-            fs5.writeFileSync(dest, Buffer.from(await resp.arrayBuffer()));
+            fs6.writeFileSync(dest, Buffer.from(await resp.arrayBuffer()));
           }
         }
-        if (fs5.existsSync(dest)) {
+        if (fs6.existsSync(dest)) {
           raw = raw.split(u).join(`techno://media/exam-images/${name}`);
         }
       } catch {
       }
     }
   }
-  fs5.mkdirSync(EXAMS_STORE_DIR, { recursive: true });
+  fs6.mkdirSync(EXAMS_STORE_DIR, { recursive: true });
   const attId = `EXM-${Date.now().toString(36).toUpperCase()}`;
   const chTag = chaptersList.join("-");
-  const filePath = path6.join(EXAMS_STORE_DIR, `${req.params.id}-${seriesId}-c${grade}-ch${chTag}-${attId}.json`);
-  fs5.writeFileSync(filePath, raw, "utf-8");
+  const filePath = path7.join(EXAMS_STORE_DIR, `${req.params.id}-${seriesId}-c${grade}-ch${chTag}-${attId}.json`);
+  fs6.writeFileSync(filePath, raw, "utf-8");
   const parts = examJson.QUESTION_DETAILS;
   const questionCount = parts.reduce((sum, p) => sum + (p.questions?.length || 0), 0);
   const attachment = {
@@ -2034,7 +2167,7 @@ app.post("/api/schools/:id/build", requireAuth, (req, res) => {
   const platform = body.platform || school.platform || "win7";
   const installerType = body.installerType || school.installerType || "portable";
   const catalog = loadCatalog();
-  const jobId = `ORD-${Date.now().toString(36).toUpperCase()}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`;
+  const jobId = `ORD-${Date.now().toString(36).toUpperCase()}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`;
   const job = {
     jobId,
     schoolId: school.id,
@@ -2071,7 +2204,7 @@ app.post("/api/schools/:id/build", requireAuth, (req, res) => {
     const current = jobs.get(jobId);
     if (current) jobs.set(jobId, { ...current, ...patch });
   };
-  const runner = platform === "android" ? packageAndroidBundle(jobId, orderReq, catalog, onUpdate) : packageSchoolExe(jobId, orderReq, catalog, onUpdate);
+  const runner = !isLocalExeBuilderAvailable() ? buildSchoolKeysZip(jobId, school.schoolName, [school], onUpdate) : platform === "android" ? packageAndroidBundle(jobId, orderReq, catalog, onUpdate) : packageSchoolExe(jobId, orderReq, catalog, onUpdate);
   runner.catch((err) => {
     onUpdate({
       status: "error",
@@ -2091,7 +2224,7 @@ app.post("/api/schools/shared-build", requireAuth, (req, res) => {
   }
   const rep = schools[0];
   const catalog = loadCatalog();
-  const jobId = `SHR-${Date.now().toString(36).toUpperCase()}-${crypto7.randomBytes(2).toString("hex").toUpperCase()}`;
+  const jobId = `SHR-${Date.now().toString(36).toUpperCase()}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`;
   const job = {
     jobId,
     schoolName: `Shared (${schools.length} Schools)`,
@@ -2117,7 +2250,10 @@ app.post("/api/schools/shared-build", requireAuth, (req, res) => {
     eliteModuleIds: rep.eliteModuleIds,
     examAttachments: rep.examAttachments
   };
-  packageSharedBundle(
+  const sharedRunner = !isLocalExeBuilderAvailable() ? buildSchoolKeysZip(jobId, `Shared-${rep.orderSignature}`, schools, (patch) => {
+    const current = jobs.get(jobId);
+    if (current) jobs.set(jobId, { ...current, ...patch });
+  }) : packageSharedBundle(
     jobId,
     schools.map((s) => ({ schoolName: s.schoolName, city: s.city })),
     repOrder,
@@ -2127,7 +2263,8 @@ app.post("/api/schools/shared-build", requireAuth, (req, res) => {
       const current = jobs.get(jobId);
       if (current) jobs.set(jobId, { ...current, ...patch });
     }
-  ).catch((err) => {
+  );
+  sharedRunner.catch((err) => {
     const current = jobs.get(jobId);
     if (current) {
       jobs.set(jobId, {
@@ -2177,10 +2314,14 @@ app.post("/api/executives/bulk-download", requireAuth, (req, res) => {
     createdAt: (/* @__PURE__ */ new Date()).toISOString()
   };
   jobs.set(jobId, job);
-  packageExecutiveBulkZip(jobId, targetExec, schools, catalog, (patch) => {
+  const execRunner = !isLocalExeBuilderAvailable() ? buildSchoolKeysZip(jobId, targetExec, schools, (patch) => {
     const current = jobs.get(jobId);
     if (current) jobs.set(jobId, { ...current, ...patch });
-  }).catch((err) => {
+  }) : packageExecutiveBulkZip(jobId, targetExec, schools, catalog, (patch) => {
+    const current = jobs.get(jobId);
+    if (current) jobs.set(jobId, { ...current, ...patch });
+  });
+  execRunner.catch((err) => {
     const current = jobs.get(jobId);
     if (current) {
       jobs.set(jobId, {
@@ -2288,7 +2429,7 @@ app.get("/api/builds/:jobId/status", requireAuth, (req, res) => {
 });
 app.get("/api/builds/:jobId/download", requireAuth, (req, res) => {
   const job = jobs.get(req.params.jobId);
-  if (!job || job.status !== "ready" || !job.exePath || !fs5.existsSync(job.exePath)) {
+  if (!job || job.status !== "ready" || !job.exePath || !fs6.existsSync(job.exePath)) {
     res.status(404).json({ error: "Executable not ready or missing." });
     return;
   }
@@ -2296,8 +2437,12 @@ app.get("/api/builds/:jobId/download", requireAuth, (req, res) => {
 });
 app.post("/api/builds/:jobId/reveal", requireAuth, (req, res) => {
   const job = jobs.get(req.params.jobId);
-  if (!job || job.status !== "ready" || !job.exePath || !fs5.existsSync(job.exePath)) {
+  if (!job || job.status !== "ready" || !job.exePath || !fs6.existsSync(job.exePath)) {
     res.status(404).json({ error: "File not ready or missing on disk." });
+    return;
+  }
+  if (process.platform !== "win32") {
+    res.json({ ok: true, remote: true, fileName: job.exeFileName });
     return;
   }
   try {
@@ -2307,7 +2452,7 @@ app.post("/api/builds/:jobId/reveal", requireAuth, (req, res) => {
     res.status(500).json({ error: err.message || "Failed to open File Explorer." });
   }
 });
-if (!IS_VERCEL && fs5.existsSync(DIST_DIR)) {
+if (!IS_VERCEL && fs6.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR));
 }
 if (!IS_VERCEL) {
