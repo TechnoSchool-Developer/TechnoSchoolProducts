@@ -92,10 +92,7 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
             </div>
 
             <h1 className="text-2xl font-extrabold tracking-tight text-[#0A111F] sm:text-3xl">
-              Education <span className="text-[#009688]">Redefined</span> —{' '}
-              <span className="text-[#F36F00]">
-                {schoolConfig?.orderedSeriesSummary || 'Select Your Class'}
-              </span>
+              Education <span className="text-[#009688]">Redefined</span>
             </h1>
 
             <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs font-bold text-slate-600">

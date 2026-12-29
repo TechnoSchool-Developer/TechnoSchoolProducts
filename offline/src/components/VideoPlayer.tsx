@@ -9,6 +9,7 @@ import {
   Film,
   Highlighter,
   Maximize2,
+  Minimize2,
   Minus,
   MousePointer2,
   Move,
@@ -153,6 +154,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
   const [progress, setProgress] = useState(0);
@@ -630,6 +632,12 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
     }
   };
 
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
   const handleFullscreen = () => {
     if (!document.fullscreenElement && stageRef.current) {
       stageRef.current.requestFullscreen().catch(() => {});
@@ -980,6 +988,26 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                       : ' — switch to Pointer to click video'}
                   </div>
                 )}
+
+                {/* Floating Bottom-Right Fullscreen / Minimize Toggle */}
+                <button
+                  type="button"
+                  onClick={handleFullscreen}
+                  title={isFullscreen ? 'Exit Fullscreen (Minimize)' : 'Fullscreen'}
+                  className="absolute right-3 bottom-3 z-30 inline-flex items-center gap-1.5 rounded-xl bg-slate-900/80 px-3 py-2 text-[11px] font-extrabold text-white shadow-lg ring-1 ring-white/20 backdrop-blur-xs transition hover:bg-slate-900"
+                >
+                  {isFullscreen ? (
+                    <>
+                      <Minimize2 className="h-3.5 w-3.5" />
+                      <span>Minimize</span>
+                    </>
+                  ) : (
+                    <>
+                      <Maximize2 className="h-3.5 w-3.5" />
+                      <span>Fullscreen</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               {/* Light-Theme Custom Controls Bar */}

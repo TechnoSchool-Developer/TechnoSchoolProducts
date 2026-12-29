@@ -72,7 +72,7 @@ export const ClassSubsetScreen: React.FC<ClassSubsetScreenProps> = ({
     if (initialSelectedIds && initialSelectedIds.length > 0) {
       return initialSelectedIds.filter((id) => curriculum.some((c) => c.id === id));
     }
-    return curriculum.map((c) => c.id);
+    return [];
   });
 
   // Group books into separate shelves per Series

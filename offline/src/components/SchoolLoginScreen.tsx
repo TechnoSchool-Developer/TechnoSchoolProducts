@@ -78,6 +78,9 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
         .then((st) => {
           setLicenseStatus(st);
           onLicenseUpdated?.(st);
+          if (st && st.required && st.activated && !st.expired) {
+            onLoginSuccess();
+          }
         })
         .catch(() => {});
     }
