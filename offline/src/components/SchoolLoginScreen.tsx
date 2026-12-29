@@ -142,6 +142,8 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
       onLicenseUpdated?.(nextStatus);
       setActivationCode('');
       setActivationKey('');
+      // Go straight into the classroom — no separate username/password step!
+      onLoginSuccess();
     } catch {
       setError('Unable to verify activation. Please try again.');
     } finally {
@@ -530,7 +532,7 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
                   className="group inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#112236] to-[#009688] py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                  <span>{activating ? 'Verifying...' : 'Activate This PC'}</span>
+                  <span>{activating ? 'Activating...' : 'Activate & Enter Classroom'}</span>
                 </button>
               </form>
             ) : (

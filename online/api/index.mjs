@@ -1676,51 +1676,28 @@ start "" "%~dp0..\\_App\\TechnoSchool.exe" --school-config="%~dp0school-key.json
     schoolFolder.file("school-key.json", JSON.stringify(keyInfo.payload, null, 2));
     schoolFolder.file(batName, batContent);
     const activeDevices = (sch.activatedDevices || []).filter((d) => !d.revoked);
-    const keyLines = activeDevices.length > 0 ? activeDevices.map(
-      (d, i) => `   [PC ${i + 1}] ${d.label || "Lab PC"} (${d.machineId})\r
-   Activation Key: ${d.key}`
-    ) : [
-      `   None issued yet. Open the app on the school PC, copy its Machine ID,`,
-      `   then generate the key in https://product.technoschool.in -> Schools -> ${sch.schoolName}.`
-    ];
     schoolFolder.file(
       "README.txt",
       [
         `School:          ${sch.schoolName}`,
         `City:            ${sch.city || "N/A"}`,
         `Order:           ${sch.orderedSummary}`,
-        `Offline User:    ${keyInfo.offlineUser}`,
-        `Offline Pass:    ${keyInfo.offlinePass}`,
         `Activation Code: ${keyInfo.activationCode}`,
-        `Max Systems:     ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
+        `System Limit:    ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
         `Valid Until:     ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
         ``,
-        `HOW TO ACTIVATE (No Machine ID needed!):`,
-        `1. Open the app on the lab PC.`,
-        `2. Enter Offline User, Offline Pass, and Activation Code above.`,
-        `3. Remaining PC count decreases automatically (30 -> 29 -> ... -> 0).`,
-        `4. After 1-time activation, the PC runs 100% offline for 365 days!`,
-        ``,
-        `ACTIVATED PC(S) (${activeDevices.length} / ${keyInfo.maxSystems}):`,
-        ...keyLines,
-        ``,
-        `Place this folder next to the shared _App\\ folder and double-click:`,
-        `  ${batName}`
+        `HOW TO START:`,
+        `1. Double-click "${batName}".`,
+        `2. Enter the Activation Code above (internet needed once).`,
+        `3. Done! Next time it opens straight into your classes offline.`
       ].join("\r\n")
     );
     summaryLines.push(
       `${idx + 1}. ${sch.schoolName} (${sch.city || "N/A"})`,
-      `   Folder:          ${folderName}\\`,
-      `   Launcher:        ${batName}`,
-      `   Key File:        school-key.json`,
       `   Order:           ${sch.orderedSummary}`,
-      `   Offline User:    ${keyInfo.offlineUser}`,
-      `   Offline Pass:    ${keyInfo.offlinePass}`,
       `   Activation Code: ${keyInfo.activationCode}`,
-      `   Max Systems:     ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
+      `   System Limit:    ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
       `   Valid Until:     ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
-      `   Activated PCs (${activeDevices.length} / ${keyInfo.maxSystems}):`,
-      ...keyLines,
       ``
     );
   });
