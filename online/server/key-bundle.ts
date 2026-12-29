@@ -119,6 +119,18 @@ export async function buildSchoolKeysZip(
 
     schoolFolder.file('school-key.json', JSON.stringify(keyInfo.payload, null, 2));
     schoolFolder.file(batName, batContent);
+    const activeDevices = (sch.activatedDevices || []).filter((d) => !d.revoked);
+    const keyLines =
+      activeDevices.length > 0
+        ? activeDevices.map(
+            (d, i) =>
+              `   [PC ${i + 1}] ${d.label || 'Lab PC'} (${d.machineId})\r\n   Activation Key: ${d.key}`
+          )
+        : [
+            `   None issued yet. Open the app on the school PC, copy its Machine ID,`,
+            `   then generate the key in https://product.technoschool.in -> Schools -> ${sch.schoolName}.`,
+          ];
+
     schoolFolder.file(
       'README.txt',
       [
@@ -129,6 +141,9 @@ export async function buildSchoolKeysZip(
         `Offline Pass: ${keyInfo.offlinePass}`,
         `Max Systems:  ${keyInfo.maxSystems} PCs`,
         `Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+        ``,
+        `ACTIVATION KEY(S) (${activeDevices.length} / ${keyInfo.maxSystems}):`,
+        ...keyLines,
         ``,
         `Place this folder next to the shared _App\\ folder and double-click:`,
         `  ${batName}`,
@@ -145,6 +160,8 @@ export async function buildSchoolKeysZip(
       `   Offline Pass: ${keyInfo.offlinePass}`,
       `   Max Systems:  ${keyInfo.maxSystems} PCs`,
       `   Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+      `   Activation Keys (${activeDevices.length} / ${keyInfo.maxSystems}):`,
+      ...keyLines,
       ``
     );
   });

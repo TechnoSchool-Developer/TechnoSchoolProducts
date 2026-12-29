@@ -1058,6 +1058,18 @@ export async function packageExecutiveBulkZip(
         // .bat launcher is always present as portable fallback
       }
 
+      const activeDevices = (sch.activatedDevices || []).filter((d) => !d.revoked);
+      const keyLines =
+        activeDevices.length > 0
+          ? activeDevices.map(
+              (d, i) =>
+                `   [PC ${i + 1}] ${d.label || 'Lab PC'} (${d.machineId})\r\n   Activation Key: ${d.key}`
+            )
+          : [
+              `   None issued yet. Open the app on the school PC, copy its Machine ID,`,
+              `   then generate the key in Online Portal -> Schools -> ${sch.schoolName}.`,
+            ];
+
       credentialsLines.push(
         `${processedSchools + 1}. ${sch.schoolName} (${sch.city || 'N/A'})`,
         `   Folder:       ${folderName}\\`,
@@ -1069,6 +1081,8 @@ export async function packageExecutiveBulkZip(
         `   Offline Pass: ${offlinePass}`,
         `   Max Systems:  ${maxSystems} PCs`,
         `   Valid Until:  ${licenseExpiry.slice(0, 10)} (365 Days)`,
+        `   Activation Keys (${activeDevices.length} / ${maxSystems}):`,
+        ...keyLines,
         ``
       );
 
