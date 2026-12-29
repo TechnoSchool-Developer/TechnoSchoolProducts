@@ -214,6 +214,151 @@ var EXAMS_STORE_DIR = path.join(WRITABLE_DATA_DIR, "exams");
 var KEYS_FILE = path.join(WRITABLE_DATA_DIR, "license-keys.json");
 var DIST_DIR = path.join(APP_ROOT, "dist");
 
+// server/db.ts
+import { createClient } from "@supabase/supabase-js";
+var client = null;
+var initialized = false;
+function getSupabaseClient() {
+  if (client) return client;
+  const url = (process.env.SUPABASE_URL || "").trim();
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || "").trim();
+  if (!url || !key) return null;
+  client = createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  return client;
+}
+function isSupabaseEnabled() {
+  return Boolean(getSupabaseClient());
+}
+async function fetchUsersFromDb() {
+  const sb = getSupabaseClient();
+  if (!sb) return null;
+  const { data, error } = await sb.from("ts_users").select("*").order("created_at", { ascending: true });
+  if (error) {
+    console.error("[Supabase] fetchUsers error:", error.message);
+    return null;
+  }
+  return (data || []).map((row) => ({
+    id: row.id,
+    username: row.username,
+    email: row.email || void 0,
+    fullName: row.full_name,
+    passwordHash: row.password_hash,
+    role: row.role,
+    authProvider: row.auth_provider || "local",
+    active: Boolean(row.active),
+    createdAt: row.created_at
+  }));
+}
+async function syncUsersToDb(users) {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  try {
+    const rows = users.map((u) => ({
+      id: u.id,
+      username: u.username,
+      email: u.email || null,
+      full_name: u.fullName,
+      password_hash: u.passwordHash,
+      role: u.role,
+      auth_provider: u.authProvider || "local",
+      active: u.active,
+      created_at: u.createdAt || (/* @__PURE__ */ new Date()).toISOString()
+    }));
+    if (rows.length > 0) {
+      const { error } = await sb.from("ts_users").upsert(rows, { onConflict: "id" });
+      if (error) console.error("[Supabase] upsert users error:", error.message);
+    }
+    const ids = new Set(users.map((u) => u.id));
+    const { data: existing } = await sb.from("ts_users").select("id");
+    const toDelete = (existing || []).map((r) => r.id).filter((id) => !ids.has(id));
+    if (toDelete.length > 0) {
+      await sb.from("ts_users").delete().in("id", toDelete);
+    }
+  } catch (err) {
+    console.error("[Supabase] syncUsers failed:", err.message);
+  }
+}
+async function fetchSchoolsFromDb() {
+  const sb = getSupabaseClient();
+  if (!sb) return null;
+  const { data, error } = await sb.from("ts_schools").select("id, data, created_at").order("created_at", { ascending: false });
+  if (error) {
+    console.error("[Supabase] fetchSchools error:", error.message);
+    return null;
+  }
+  return (data || []).map((row) => row.data);
+}
+async function syncSchoolsToDb(schools) {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  try {
+    const rows = schools.map((s) => ({
+      id: s.id,
+      school_name: s.schoolName,
+      executive_name: s.executiveName || null,
+      order_signature: s.orderSignature || null,
+      data: s,
+      created_at: s.createdAt || (/* @__PURE__ */ new Date()).toISOString()
+    }));
+    if (rows.length > 0) {
+      const { error } = await sb.from("ts_schools").upsert(rows, { onConflict: "id" });
+      if (error) console.error("[Supabase] upsert schools error:", error.message);
+    }
+    const ids = new Set(schools.map((s) => s.id));
+    const { data: existing } = await sb.from("ts_schools").select("id");
+    const toDelete = (existing || []).map((r) => r.id).filter((id) => !ids.has(id));
+    if (toDelete.length > 0) {
+      await sb.from("ts_schools").delete().in("id", toDelete);
+    }
+  } catch (err) {
+    console.error("[Supabase] syncSchools failed:", err.message);
+  }
+}
+async function fetchSettingFromDb(key) {
+  const sb = getSupabaseClient();
+  if (!sb) return null;
+  const { data, error } = await sb.from("ts_settings").select("value").eq("key", key).maybeSingle();
+  if (error || !data) return null;
+  return data.value;
+}
+async function saveSettingToDb(key, value) {
+  const sb = getSupabaseClient();
+  if (!sb) return;
+  try {
+    await sb.from("ts_settings").upsert(
+      { key, value, updated_at: (/* @__PURE__ */ new Date()).toISOString() },
+      { onConflict: "key" }
+    );
+  } catch (err) {
+    console.error("[Supabase] saveSetting failed:", err.message);
+  }
+}
+async function hydrateFromSupabase(callbacks) {
+  if (initialized || !isSupabaseEnabled()) return false;
+  initialized = true;
+  console.log("[Supabase] Connecting & hydrating database...");
+  const [users, schools, keys] = await Promise.all([
+    fetchUsersFromDb(),
+    fetchSchoolsFromDb(),
+    fetchSettingFromDb("license_keypair")
+  ]);
+  if (users && users.length > 0) {
+    callbacks.onUsers(users);
+    console.log(`[Supabase] Loaded ${users.length} users.`);
+  }
+  if (schools && schools.length > 0) {
+    callbacks.onSchools(schools);
+    console.log(`[Supabase] Loaded ${schools.length} schools.`);
+  }
+  if (keys) {
+    callbacks.onLicenseKeys(keys);
+    console.log("[Supabase] Loaded Ed25519 license keypair.");
+  }
+  return true;
+}
+
 // server/licensing.ts
 function normalizeMachineId(raw) {
   return raw.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
@@ -233,7 +378,15 @@ function loadOrCreateKeyPair() {
   };
   fs.mkdirSync(path2.dirname(KEYS_FILE), { recursive: true });
   fs.writeFileSync(KEYS_FILE, JSON.stringify(pair, null, 2), "utf-8");
+  if (isSupabaseEnabled()) {
+    saveSettingToDb("license_keypair", pair).catch(() => {
+    });
+  }
   return pair;
+}
+function writeLicenseKeyPairLocal(pair) {
+  fs.mkdirSync(path2.dirname(KEYS_FILE), { recursive: true });
+  fs.writeFileSync(KEYS_FILE, JSON.stringify(pair, null, 2), "utf-8");
 }
 function getPublicKeyPem() {
   return loadOrCreateKeyPair().publicKeyPem;
@@ -1123,9 +1276,13 @@ function loadUsers() {
   }
   return JSON.parse(fs3.readFileSync(USERS_FILE, "utf-8"));
 }
-function saveUsers(users) {
+function saveUsers(users, skipRemote = false) {
   fs3.mkdirSync(path4.dirname(USERS_FILE), { recursive: true });
   fs3.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), "utf-8");
+  if (!skipRemote && isSupabaseEnabled()) {
+    syncUsersToDb(users).catch(() => {
+    });
+  }
 }
 function createUserAccount(params) {
   const users = loadUsers();
@@ -1318,9 +1475,13 @@ function loadSchools() {
   }
   return JSON.parse(fs4.readFileSync(SCHOOLS_FILE, "utf-8"));
 }
-function saveSchools(schools) {
+function saveSchools(schools, skipRemote = false) {
   fs4.mkdirSync(path5.dirname(SCHOOLS_FILE), { recursive: true });
   fs4.writeFileSync(SCHOOLS_FILE, JSON.stringify(schools, null, 2), "utf-8");
+  if (!skipRemote && isSupabaseEnabled()) {
+    syncSchoolsToDb(schools).catch(() => {
+    });
+  }
 }
 function createSchoolRecord(order, orderedSummary, totalClasses, totalChapters) {
   const schools = loadSchools();
@@ -1568,13 +1729,35 @@ var OFFLINE_EXAM_IMAGES_DIR = "E:\\Techno School\\Offline-app\\content\\exam-ima
 var app = express();
 app.use(cors());
 app.use(express.json({ limit: "15mb" }));
+var dbReadyPromise = null;
+app.use(async (_req, _res, next) => {
+  if (isSupabaseEnabled()) {
+    if (!dbReadyPromise) {
+      dbReadyPromise = hydrateFromSupabase({
+        onUsers: (users) => saveUsers(users, true),
+        onSchools: (schools) => saveSchools(schools, true),
+        onLicenseKeys: (pair) => writeLicenseKeyPairLocal(pair)
+      });
+    }
+    try {
+      await dbReadyPromise;
+    } catch {
+    }
+  }
+  next();
+});
 var upload = multer({ storage: multer.memoryStorage() });
 var jobs = /* @__PURE__ */ new Map();
 function loadCatalog() {
   return JSON.parse(fs5.readFileSync(CATALOG_PATH, "utf-8"));
 }
 app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, service: "technoschool-online-api", timestamp: (/* @__PURE__ */ new Date()).toISOString() });
+  res.json({
+    ok: true,
+    service: "technoschool-online-api",
+    database: isSupabaseEnabled() ? "supabase" : "local-json",
+    timestamp: (/* @__PURE__ */ new Date()).toISOString()
+  });
 });
 app.post("/api/auth/login", handleLogin);
 app.post("/api/auth/logout", handleLogout);

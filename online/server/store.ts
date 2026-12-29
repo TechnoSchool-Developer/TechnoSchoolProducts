@@ -8,6 +8,7 @@ import {
   SeriesSelection,
 } from './types.ts';
 import { SCHOOLS_FILE } from './paths.ts';
+import { isSupabaseEnabled, syncSchoolsToDb } from './db.ts';
 
 export function computeOrderSignature(
   selections: SeriesSelection[],
@@ -77,9 +78,12 @@ export function loadSchools(): SchoolRecord[] {
   return JSON.parse(fs.readFileSync(SCHOOLS_FILE, 'utf-8'));
 }
 
-export function saveSchools(schools: SchoolRecord[]): void {
+export function saveSchools(schools: SchoolRecord[], skipRemote = false): void {
   fs.mkdirSync(path.dirname(SCHOOLS_FILE), { recursive: true });
   fs.writeFileSync(SCHOOLS_FILE, JSON.stringify(schools, null, 2), 'utf-8');
+  if (!skipRemote && isSupabaseEnabled()) {
+    syncSchoolsToDb(schools).catch(() => {});
+  }
 }
 
 export function createSchoolRecord(

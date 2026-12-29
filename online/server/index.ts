@@ -26,7 +26,9 @@ import {
 import {
   issueLicenseKey,
   normalizeMachineId,
+  writeLicenseKeyPairLocal,
 } from './licensing.ts';
+import { hydrateFromSupabase, isSupabaseEnabled } from './db.ts';
 import {
   getSession,
   handleLogin,
@@ -57,6 +59,26 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: '15mb' }));
 
+// Hydrate local cache from Supabase once on startup (when SUPABASE_URL is configured)
+let dbReadyPromise: Promise<boolean> | null = null;
+app.use(async (_req, _res, next) => {
+  if (isSupabaseEnabled()) {
+    if (!dbReadyPromise) {
+      dbReadyPromise = hydrateFromSupabase({
+        onUsers: (users) => saveUsers(users, true),
+        onSchools: (schools) => saveSchools(schools, true),
+        onLicenseKeys: (pair) => writeLicenseKeyPairLocal(pair),
+      });
+    }
+    try {
+      await dbReadyPromise;
+    } catch {
+      // continue with local fallback if transient error
+    }
+  }
+  next();
+});
+
 const upload = multer({ storage: multer.memoryStorage() });
 const jobs = new Map<string, BuildJob>();
 
@@ -66,7 +88,12 @@ function loadCatalog(): CatalogData {
 
 // Auth routes
 app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'technoschool-online-api', timestamp: new Date().toISOString() });
+  res.json({
+    ok: true,
+    service: 'technoschool-online-api',
+    database: isSupabaseEnabled() ? 'supabase' : 'local-json',
+    timestamp: new Date().toISOString(),
+  });
 });
 app.post('/api/auth/login', handleLogin);
 app.post('/api/auth/logout', handleLogout);

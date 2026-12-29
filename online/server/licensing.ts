@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
 import { KEYS_FILE } from './paths.ts';
+import { isSupabaseEnabled, saveSettingToDb } from './db.ts';
 
 interface LicenseKeyPair {
   publicKeyPem: string;
@@ -37,7 +38,15 @@ function loadOrCreateKeyPair(): LicenseKeyPair {
   };
   fs.mkdirSync(path.dirname(KEYS_FILE), { recursive: true });
   fs.writeFileSync(KEYS_FILE, JSON.stringify(pair, null, 2), 'utf-8');
+  if (isSupabaseEnabled()) {
+    saveSettingToDb('license_keypair', pair).catch(() => {});
+  }
   return pair;
+}
+
+export function writeLicenseKeyPairLocal(pair: unknown): void {
+  fs.mkdirSync(path.dirname(KEYS_FILE), { recursive: true });
+  fs.writeFileSync(KEYS_FILE, JSON.stringify(pair, null, 2), 'utf-8');
 }
 
 export function getPublicKeyPem(): string {

@@ -3,6 +3,7 @@ import path from 'path';
 import crypto from 'crypto';
 import { PublicUser, UserRecord, UserRole } from './types.ts';
 import { USERS_FILE } from './paths.ts';
+import { isSupabaseEnabled, syncUsersToDb } from './db.ts';
 
 export function hashPassword(password: string): string {
   return crypto.createHash('sha256').update(password).digest('hex');
@@ -42,9 +43,12 @@ export function loadUsers(): UserRecord[] {
   return JSON.parse(fs.readFileSync(USERS_FILE, 'utf-8'));
 }
 
-export function saveUsers(users: UserRecord[]): void {
+export function saveUsers(users: UserRecord[], skipRemote = false): void {
   fs.mkdirSync(path.dirname(USERS_FILE), { recursive: true });
   fs.writeFileSync(USERS_FILE, JSON.stringify(users, null, 2), 'utf-8');
+  if (!skipRemote && isSupabaseEnabled()) {
+    syncUsersToDb(users).catch(() => {});
+  }
 }
 
 export function createUserAccount(params: {
