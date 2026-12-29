@@ -5,6 +5,7 @@ import JSZip from 'jszip';
 import { SchoolRecord } from './types.ts';
 import { getPublicKeyPem } from './licensing.ts';
 import { WRITABLE_DATA_DIR } from './paths.ts';
+import { ensureSchoolActivationCode, loadSchools, saveSchools } from './store.ts';
 
 export const OFFLINE_APP_WIN_DIR = 'E:\\Techno School\\Offline-app';
 
@@ -31,10 +32,12 @@ function buildSchoolKeyJson(sch: SchoolRecord, jobId: string) {
   const passwordHash = crypto.createHash('sha256').update(offlinePass).digest('hex');
   const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
   const licenseExpiry = sch.licenseExpiry || defaultExpiry;
+  const activationCode = ensureSchoolActivationCode(sch);
 
   return {
     offlineUser,
     offlinePass,
+    activationCode,
     maxSystems,
     licenseExpiry,
     payload: {
@@ -45,6 +48,7 @@ function buildSchoolKeyJson(sch: SchoolRecord, jobId: string) {
       orderId: jobId,
       orderedSeriesSummary: sch.orderedSummary,
       generatedAt: new Date().toISOString(),
+      activationServerUrl: 'https://product.technoschool.in',
       auth: {
         username: offlineUser,
         passwordHash,
@@ -52,6 +56,7 @@ function buildSchoolKeyJson(sch: SchoolRecord, jobId: string) {
       license: {
         required: true,
         schoolId: sch.id,
+        activationCode,
         maxSystems,
         expiresAt: licenseExpiry,
         publicKeyPem: getPublicKeyPem(),
@@ -104,7 +109,17 @@ export async function buildSchoolKeysZip(
   ];
 
   const usedNames = new Set<string>();
+  const allSchools = loadSchools();
+  let codesUpdated = false;
   schools.forEach((sch, idx) => {
+    if (!sch.activationCode) {
+      const code = ensureSchoolActivationCode(sch);
+      const match = allSchools.find((x) => x.id === sch.id);
+      if (match) {
+        match.activationCode = code;
+        codesUpdated = true;
+      }
+    }
     let folderName = sanitizeName(sch.schoolName, sch.id);
     let suffix = 2;
     while (usedNames.has(folderName.toLowerCase())) {
@@ -134,15 +149,22 @@ export async function buildSchoolKeysZip(
     schoolFolder.file(
       'README.txt',
       [
-        `School:       ${sch.schoolName}`,
-        `City:         ${sch.city || 'N/A'}`,
-        `Order:        ${sch.orderedSummary}`,
-        `Offline User: ${keyInfo.offlineUser}`,
-        `Offline Pass: ${keyInfo.offlinePass}`,
-        `Max Systems:  ${keyInfo.maxSystems} PCs`,
-        `Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+        `School:          ${sch.schoolName}`,
+        `City:            ${sch.city || 'N/A'}`,
+        `Order:           ${sch.orderedSummary}`,
+        `Offline User:    ${keyInfo.offlineUser}`,
+        `Offline Pass:    ${keyInfo.offlinePass}`,
+        `Activation Code: ${keyInfo.activationCode}`,
+        `Max Systems:     ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
+        `Valid Until:     ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
         ``,
-        `ACTIVATION KEY(S) (${activeDevices.length} / ${keyInfo.maxSystems}):`,
+        `HOW TO ACTIVATE (No Machine ID needed!):`,
+        `1. Open the app on the lab PC.`,
+        `2. Enter Offline User, Offline Pass, and Activation Code above.`,
+        `3. Remaining PC count decreases automatically (30 -> 29 -> ... -> 0).`,
+        `4. After 1-time activation, the PC runs 100% offline for 365 days!`,
+        ``,
+        `ACTIVATED PC(S) (${activeDevices.length} / ${keyInfo.maxSystems}):`,
         ...keyLines,
         ``,
         `Place this folder next to the shared _App\\ folder and double-click:`,
@@ -152,21 +174,26 @@ export async function buildSchoolKeysZip(
 
     summaryLines.push(
       `${idx + 1}. ${sch.schoolName} (${sch.city || 'N/A'})`,
-      `   Folder:       ${folderName}\\`,
-      `   Launcher:     ${batName}`,
-      `   Key File:     school-key.json`,
-      `   Order:        ${sch.orderedSummary}`,
-      `   Offline User: ${keyInfo.offlineUser}`,
-      `   Offline Pass: ${keyInfo.offlinePass}`,
-      `   Max Systems:  ${keyInfo.maxSystems} PCs`,
-      `   Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
-      `   Activation Keys (${activeDevices.length} / ${keyInfo.maxSystems}):`,
+      `   Folder:          ${folderName}\\`,
+      `   Launcher:        ${batName}`,
+      `   Key File:        school-key.json`,
+      `   Order:           ${sch.orderedSummary}`,
+      `   Offline User:    ${keyInfo.offlineUser}`,
+      `   Offline Pass:    ${keyInfo.offlinePass}`,
+      `   Activation Code: ${keyInfo.activationCode}`,
+      `   Max Systems:     ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
+      `   Valid Until:     ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+      `   Activated PCs (${activeDevices.length} / ${keyInfo.maxSystems}):`,
       ...keyLines,
       ``
     );
   });
 
   rootFolder.file(`${safeTitle}-Logins-And-Limits.txt`, summaryLines.join('\r\n'));
+
+  if (codesUpdated) {
+    saveSchools(allSchools);
+  }
 
   const buffer = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
   const zipFileName = `${safeTitle}-School-Keys.zip`;

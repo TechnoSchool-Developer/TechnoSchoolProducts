@@ -317,10 +317,63 @@ function activateLicenseKey(app, schoolConfig, token, nowMs = Date.now()) {
   };
 }
 
+async function activateWithCode(app, schoolConfig, activationCode) {
+  const licCfg = schoolConfig?.license;
+  const machineId = getMachineId();
+  if (!licCfg || !licCfg.schoolId || !licCfg.publicKeyPem) {
+    return { ok: false, error: 'License configuration missing in school-key.json.', machineId };
+  }
+  const code = String(activationCode || '').trim().toUpperCase();
+  if (!code) {
+    return { ok: false, error: 'Please enter the Activation Code.', machineId };
+  }
+
+  const serverBase = (
+    schoolConfig.activationServerUrl ||
+    'https://product.technoschool.in'
+  ).replace(/\/+$/, '');
+
+  try {
+    const resp = await fetch(`${serverBase}/api/license/activate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        schoolId: licCfg.schoolId,
+        activationCode: code,
+        machineId,
+        label: os.hostname(),
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok || !data.ok || !data.key) {
+      return {
+        ok: false,
+        error: data.error || 'Activation failed. Check code or internet connection.',
+        machineId,
+      };
+    }
+    const verified = activateLicenseKey(app, schoolConfig, data.key);
+    return {
+      ...verified,
+      used: data.used,
+      remaining: data.remaining,
+      maxSystems: data.maxSystems || verified.maxSystems,
+    };
+  } catch {
+    return {
+      ok: false,
+      error:
+        'Could not reach activation server. Check internet once to activate, or use "Offline Machine ID Key".',
+      machineId,
+    };
+  }
+}
+
 module.exports = {
   getMachineId,
   getLicenseStatus,
   activateLicenseKey,
+  activateWithCode,
   verifyTokenOffline,
   computeDaysRemaining,
   DEFAULT_LICENSE_DAYS,

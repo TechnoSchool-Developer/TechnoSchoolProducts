@@ -40,6 +40,7 @@ import {
 import {
   attachExamToSchool,
   createSchoolRecord,
+  ensureSchoolActivationCode,
   loadSchools,
   removeExamFromSchool,
   saveSchools,
@@ -107,6 +108,99 @@ app.get('/api/auth/providers', (_req, res) => {
 });
 app.get('/api/auth/microsoft', handleMicrosoftAuthStart);
 app.get('/api/auth/microsoft/callback', handleMicrosoftCallback);
+
+// Public endpoint: 1-Time Seat-Count Activation Code (no manual Machine ID copy-paste!)
+app.post('/api/license/activate', (req, res) => {
+  const { schoolId, activationCode, machineId, label } = req.body as {
+    schoolId?: string;
+    activationCode?: string;
+    machineId?: string;
+    label?: string;
+  };
+  const code = (activationCode || '').trim().toUpperCase();
+  const normId = normalizeMachineId(machineId || '');
+  if (!schoolId || !code || !normId) {
+    res.status(400).json({ error: 'School ID, Activation Code, and PC Machine ID are required.' });
+    return;
+  }
+
+  const schools = loadSchools();
+  const idx = schools.findIndex((s) => s.id === schoolId);
+  if (idx === -1) {
+    res.status(404).json({ error: 'School not found.' });
+    return;
+  }
+  const sch = schools[idx];
+  const expectedCode = ensureSchoolActivationCode(sch).toUpperCase();
+  if (code !== expectedCode) {
+    res.status(403).json({ error: 'Invalid Activation Code for this school.' });
+    return;
+  }
+
+  const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
+  const devices = sch.activatedDevices || [];
+  const activeDevices = devices.filter((d) => !d.revoked);
+
+  // If this PC was already activated, re-issue its token WITHOUT consuming another seat
+  const existing = activeDevices.find((d) => normalizeMachineId(d.machineId) === normId);
+  if (existing) {
+    res.json({
+      ok: true,
+      reused: true,
+      key: existing.key,
+      used: activeDevices.length,
+      maxSystems,
+      remaining: Math.max(0, maxSystems - activeDevices.length),
+      expiresAt: sch.licenseExpiry || null,
+    });
+    return;
+  }
+
+  if (activeDevices.length >= maxSystems) {
+    res.status(403).json({
+      error: `All ${maxSystems} system licenses are already used. Contact TechnoSchool to upgrade.`,
+      used: activeDevices.length,
+      maxSystems,
+      remaining: 0,
+    });
+    return;
+  }
+
+  const defaultExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+  const expiresAt = sch.licenseExpiry || defaultExpiry;
+  const key = issueLicenseKey({
+    schoolId: sch.id,
+    schoolName: sch.schoolName,
+    machineId: normId,
+    maxSystems,
+    issuedAt: new Date().toISOString(),
+    expiresAt,
+  });
+
+  const device = {
+    id: `DEV-${Date.now()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+    machineId: normId,
+    label: (label || `Lab PC ${activeDevices.length + 1}`).trim(),
+    key,
+    issuedBy: 'activation-code',
+    activatedAt: new Date().toISOString(),
+    revoked: false,
+  };
+
+  sch.activatedDevices = [device, ...devices];
+  saveSchools(schools);
+
+  const used = activeDevices.length + 1;
+  res.json({
+    ok: true,
+    reused: false,
+    key,
+    used,
+    maxSystems,
+    remaining: Math.max(0, maxSystems - used),
+    expiresAt,
+  });
+});
 
 // Super Admin: Manage Admins & Users
 app.get('/api/users', requireSuperAdmin, (_req, res) => {

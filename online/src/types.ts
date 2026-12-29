@@ -98,6 +98,7 @@ export interface SchoolRecord {
   contact?: string;
   offlineUsername?: string;
   offlinePassword?: string;
+  activationCode?: string;
   maxSystems?: number;
   licenseExpiry?: string;
   activatedDevices?: ActivatedDeviceRecord[];

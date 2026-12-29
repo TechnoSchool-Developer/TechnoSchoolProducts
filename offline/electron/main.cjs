@@ -2,7 +2,7 @@ const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
-const { getLicenseStatus, activateLicenseKey } = require('./license.cjs');
+const { getLicenseStatus, activateLicenseKey, activateWithCode } = require('./license.cjs');
 
 const isDev = !app.isPackaged;
 let activeChildProcess = null;
@@ -175,6 +175,10 @@ app.whenReady().then(() => {
 
   ipcMain.handle('activate-license-key', (_event, key) => {
     return activateLicenseKey(app, readSchoolConfig(), key);
+  });
+
+  ipcMain.handle('activate-with-code', (_event, code) => {
+    return activateWithCode(app, readSchoolConfig(), code);
   });
 
   ipcMain.handle('launch-asset', async (_event, relativePath) => {

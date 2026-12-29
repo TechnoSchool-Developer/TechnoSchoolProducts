@@ -102,6 +102,7 @@ export interface SchoolOrderRequest {
   contact?: string;
   offlineUsername?: string;
   offlinePassword?: string;
+  activationCode?: string;
   maxSystems?: number;
   licenseExpiry?: string;
   platform?: PlatformTarget;
@@ -119,6 +120,7 @@ export interface SchoolRecord {
   contact?: string;
   offlineUsername?: string;
   offlinePassword?: string;
+  activationCode?: string;
   maxSystems?: number;
   licenseExpiry?: string;
   activatedDevices?: ActivatedDeviceRecord[];

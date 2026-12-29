@@ -59,6 +59,8 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
   const [licenseStatus, setLicenseStatus] = useState<LicenseStatus | null>(
     initialLicenseStatus || null
   );
+  const [activationMode, setActivationMode] = useState<'code' | 'key'>('code');
+  const [activationCode, setActivationCode] = useState('');
   const [activationKey, setActivationKey] = useState('');
   const [activating, setActivating] = useState(false);
   const [copiedMid, setCopiedMid] = useState(false);
@@ -97,13 +99,35 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
 
   const handleActivatePc = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!window.technoAPI?.activateLicenseKey) return;
     setError(null);
     setActivating(true);
     try {
-      const res = await window.technoAPI.activateLicenseKey(activationKey.trim());
+      const api = window.technoAPI as unknown as {
+        activateWithCode?: (c: string) => Promise<{
+          ok: boolean;
+          error?: string;
+          machineId?: string;
+          daysRemaining?: number;
+          maxSystems?: number;
+        }>;
+        activateLicenseKey?: (k: string) => Promise<{
+          ok: boolean;
+          error?: string;
+          machineId?: string;
+          daysRemaining?: number;
+          maxSystems?: number;
+        }>;
+      };
+
+      const res =
+        activationMode === 'code' && api?.activateWithCode
+          ? await api.activateWithCode(activationCode.trim())
+          : api?.activateLicenseKey
+          ? await api.activateLicenseKey(activationKey.trim())
+          : { ok: false, error: 'Activation API unavailable.' };
+
       if (!res.ok) {
-        setError(res.error || 'Invalid activation key.');
+        setError(res.error || 'Activation failed.');
         return;
       }
       const nextStatus: LicenseStatus = {
@@ -111,13 +135,15 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
         activated: true,
         expired: false,
         machineId: res.machineId || licenseStatus?.machineId || '',
-        daysRemaining: (res as { daysRemaining?: number }).daysRemaining ?? 365,
+        maxSystems: res.maxSystems ?? licenseStatus?.maxSystems,
+        daysRemaining: res.daysRemaining ?? 365,
       };
       setLicenseStatus(nextStatus);
       onLicenseUpdated?.(nextStatus);
+      setActivationCode('');
       setActivationKey('');
     } catch {
-      setError('Unable to verify activation key.');
+      setError('Unable to verify activation. Please try again.');
     } finally {
       setActivating(false);
     }
@@ -423,42 +449,80 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
                   </div>
                 )}
 
-                <div className="rounded-xl border border-orange-200 bg-orange-50/70 p-3.5">
-                  <div className="mb-1.5 flex items-center justify-between text-[10px] font-extrabold tracking-wider text-[#D95F00] uppercase">
-                    <span className="inline-flex items-center gap-1">
-                      <KeyRound className="h-3.5 w-3.5" />
-                      This PC&apos;s Machine ID
-                    </span>
+                {activationMode === 'code' ? (
+                  <div>
+                    <label className="mb-1.5 block text-[11px] font-extrabold tracking-wider text-slate-600 uppercase">
+                      Activation Code (From README.txt)
+                    </label>
+                    <input
+                      type="text"
+                      value={activationCode}
+                      onChange={(e) => setActivationCode(e.target.value.toUpperCase())}
+                      placeholder="e.g., TS-BLUE-4829"
+                      className="w-full rounded-xl border border-slate-300 bg-[#FAF9F5] px-4 py-3 font-mono text-sm font-extrabold tracking-wider text-[#112236] uppercase transition focus:border-[#009688] focus:bg-white focus:ring-2 focus:ring-[#009688]/20 focus:outline-none"
+                      required
+                    />
+                    <p className="mt-1.5 text-[11px] text-slate-500">
+                      Uses <strong>1 of {licenseStatus?.maxSystems || 30} systems</strong> automatically (needs internet once, then <strong>100% offline for 365 days</strong>).
+                    </p>
                     <button
                       type="button"
-                      onClick={handleCopyMachineId}
-                      className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-[#00796B] ring-1 ring-teal-200 hover:bg-teal-50"
+                      onClick={() => {
+                        setActivationMode('key');
+                        setError(null);
+                      }}
+                      className="mt-2 text-[11px] font-bold text-[#00796B] hover:underline"
                     >
-                      {copiedMid ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copiedMid ? 'Copied' : 'Copy'}
+                      No internet? Use Offline Machine ID Key
                     </button>
                   </div>
-                  <div className="font-mono text-sm font-extrabold tracking-wide text-[#112236]">
-                    {licenseStatus?.machineId}
-                  </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="rounded-xl border border-orange-200 bg-orange-50/70 p-3.5">
+                      <div className="mb-1.5 flex items-center justify-between text-[10px] font-extrabold tracking-wider text-[#D95F00] uppercase">
+                        <span className="inline-flex items-center gap-1">
+                          <KeyRound className="h-3.5 w-3.5" />
+                          This PC&apos;s Machine ID
+                        </span>
+                        <button
+                          type="button"
+                          onClick={handleCopyMachineId}
+                          className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-bold text-[#00796B] ring-1 ring-teal-200 hover:bg-teal-50"
+                        >
+                          {copiedMid ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                          {copiedMid ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
+                      <div className="font-mono text-sm font-extrabold tracking-wide text-[#112236]">
+                        {licenseStatus?.machineId}
+                      </div>
+                    </div>
 
-                <div>
-                  <label className="mb-1.5 block text-[11px] font-extrabold tracking-wider text-slate-600 uppercase">
-                    Activation Key (One-Time)
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={activationKey}
-                    onChange={(e) => setActivationKey(e.target.value)}
-                    placeholder="Paste your TS1.... activation key from TechnoSchool"
-                    className="w-full resize-none rounded-xl border border-slate-300 bg-[#FAF9F5] p-3 font-mono text-xs font-semibold text-slate-900 transition focus:border-[#009688] focus:bg-white focus:ring-2 focus:ring-[#009688]/20 focus:outline-none"
-                    required
-                  />
-                  <p className="mt-1.5 text-[11px] text-slate-500">
-                    Licensed limit: <strong>{licenseStatus?.maxSystems || 30} systems</strong>. Send the Machine ID above to TechnoSchool to receive your key.
-                  </p>
-                </div>
+                    <div>
+                      <label className="mb-1.5 block text-[11px] font-extrabold tracking-wider text-slate-600 uppercase">
+                        Offline Activation Key (One-Time)
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={activationKey}
+                        onChange={(e) => setActivationKey(e.target.value)}
+                        placeholder="Paste your TS1.... activation key from TechnoSchool"
+                        className="w-full resize-none rounded-xl border border-slate-300 bg-[#FAF9F5] p-3 font-mono text-xs font-semibold text-slate-900 transition focus:border-[#009688] focus:bg-white focus:ring-2 focus:ring-[#009688]/20 focus:outline-none"
+                        required
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActivationMode('code');
+                          setError(null);
+                        }}
+                        className="mt-2 text-[11px] font-bold text-[#00796B] hover:underline"
+                      >
+                        ← Back to simple Activation Code
+                      </button>
+                    </div>
+                  </>
+                )}
 
                 <button
                   type="submit"

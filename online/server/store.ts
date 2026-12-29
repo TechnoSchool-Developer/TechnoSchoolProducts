@@ -86,6 +86,22 @@ export function saveSchools(schools: SchoolRecord[], skipRemote = false): void {
   }
 }
 
+export function generateActivationCode(schoolName: string): string {
+  const slug = (schoolName || 'SCH')
+    .replace(/[^a-zA-Z0-9]/g, '')
+    .toUpperCase()
+    .slice(0, 4)
+    .padEnd(4, 'X');
+  const rand = crypto.randomBytes(2).toString('hex').toUpperCase();
+  return `TS-${slug}-${rand}`;
+}
+
+export function ensureSchoolActivationCode(sch: SchoolRecord): string {
+  if (sch.activationCode && sch.activationCode.trim()) return sch.activationCode;
+  sch.activationCode = generateActivationCode(sch.schoolName);
+  return sch.activationCode;
+}
+
 export function createSchoolRecord(
   order: SchoolOrderRequest,
   orderedSummary: string,
@@ -109,6 +125,7 @@ export function createSchoolRecord(
     contact: (order.contact || '').trim() || undefined,
     offlineUsername: (order.offlineUsername || slug).trim(),
     offlinePassword: (order.offlinePassword || '1234').trim(),
+    activationCode: generateActivationCode(order.schoolName),
     maxSystems: Math.max(1, Number(order.maxSystems) || 30),
     licenseExpiry: order.licenseExpiry || undefined,
     activatedDevices: [],

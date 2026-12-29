@@ -1493,6 +1493,16 @@ function saveSchools(schools, skipRemote = false) {
     });
   }
 }
+function generateActivationCode(schoolName) {
+  const slug = (schoolName || "SCH").replace(/[^a-zA-Z0-9]/g, "").toUpperCase().slice(0, 4).padEnd(4, "X");
+  const rand = crypto5.randomBytes(2).toString("hex").toUpperCase();
+  return `TS-${slug}-${rand}`;
+}
+function ensureSchoolActivationCode(sch) {
+  if (sch.activationCode && sch.activationCode.trim()) return sch.activationCode;
+  sch.activationCode = generateActivationCode(sch.schoolName);
+  return sch.activationCode;
+}
 function createSchoolRecord(order, orderedSummary, totalClasses, totalChapters) {
   const schools = loadSchools();
   const slug = order.schoolName.toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 10) || "school";
@@ -1504,6 +1514,7 @@ function createSchoolRecord(order, orderedSummary, totalClasses, totalChapters) 
     contact: (order.contact || "").trim() || void 0,
     offlineUsername: (order.offlineUsername || slug).trim(),
     offlinePassword: (order.offlinePassword || "1234").trim(),
+    activationCode: generateActivationCode(order.schoolName),
     maxSystems: Math.max(1, Number(order.maxSystems) || 30),
     licenseExpiry: order.licenseExpiry || void 0,
     activatedDevices: [],
@@ -1580,9 +1591,11 @@ function buildSchoolKeyJson(sch, jobId) {
   const passwordHash = crypto6.createHash("sha256").update(offlinePass).digest("hex");
   const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
   const licenseExpiry = sch.licenseExpiry || defaultExpiry;
+  const activationCode = ensureSchoolActivationCode(sch);
   return {
     offlineUser,
     offlinePass,
+    activationCode,
     maxSystems,
     licenseExpiry,
     payload: {
@@ -1593,6 +1606,7 @@ function buildSchoolKeyJson(sch, jobId) {
       orderId: jobId,
       orderedSeriesSummary: sch.orderedSummary,
       generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+      activationServerUrl: "https://product.technoschool.in",
       auth: {
         username: offlineUser,
         passwordHash
@@ -1600,6 +1614,7 @@ function buildSchoolKeyJson(sch, jobId) {
       license: {
         required: true,
         schoolId: sch.id,
+        activationCode,
         maxSystems,
         expiresAt: licenseExpiry,
         publicKeyPem: getPublicKeyPem()
@@ -1635,7 +1650,17 @@ async function buildSchoolKeysZip(jobId, bundleTitle, schools, onUpdate) {
     ``
   ];
   const usedNames = /* @__PURE__ */ new Set();
+  const allSchools = loadSchools();
+  let codesUpdated = false;
   schools.forEach((sch, idx) => {
+    if (!sch.activationCode) {
+      const code = ensureSchoolActivationCode(sch);
+      const match = allSchools.find((x) => x.id === sch.id);
+      if (match) {
+        match.activationCode = code;
+        codesUpdated = true;
+      }
+    }
     let folderName = sanitizeName(sch.schoolName, sch.id);
     let suffix = 2;
     while (usedNames.has(folderName.toLowerCase())) {
@@ -1661,15 +1686,22 @@ start "" "%~dp0..\\_App\\TechnoSchool.exe" --school-config="%~dp0school-key.json
     schoolFolder.file(
       "README.txt",
       [
-        `School:       ${sch.schoolName}`,
-        `City:         ${sch.city || "N/A"}`,
-        `Order:        ${sch.orderedSummary}`,
-        `Offline User: ${keyInfo.offlineUser}`,
-        `Offline Pass: ${keyInfo.offlinePass}`,
-        `Max Systems:  ${keyInfo.maxSystems} PCs`,
-        `Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+        `School:          ${sch.schoolName}`,
+        `City:            ${sch.city || "N/A"}`,
+        `Order:           ${sch.orderedSummary}`,
+        `Offline User:    ${keyInfo.offlineUser}`,
+        `Offline Pass:    ${keyInfo.offlinePass}`,
+        `Activation Code: ${keyInfo.activationCode}`,
+        `Max Systems:     ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
+        `Valid Until:     ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
         ``,
-        `ACTIVATION KEY(S) (${activeDevices.length} / ${keyInfo.maxSystems}):`,
+        `HOW TO ACTIVATE (No Machine ID needed!):`,
+        `1. Open the app on the lab PC.`,
+        `2. Enter Offline User, Offline Pass, and Activation Code above.`,
+        `3. Remaining PC count decreases automatically (30 -> 29 -> ... -> 0).`,
+        `4. After 1-time activation, the PC runs 100% offline for 365 days!`,
+        ``,
+        `ACTIVATED PC(S) (${activeDevices.length} / ${keyInfo.maxSystems}):`,
         ...keyLines,
         ``,
         `Place this folder next to the shared _App\\ folder and double-click:`,
@@ -1678,20 +1710,24 @@ start "" "%~dp0..\\_App\\TechnoSchool.exe" --school-config="%~dp0school-key.json
     );
     summaryLines.push(
       `${idx + 1}. ${sch.schoolName} (${sch.city || "N/A"})`,
-      `   Folder:       ${folderName}\\`,
-      `   Launcher:     ${batName}`,
-      `   Key File:     school-key.json`,
-      `   Order:        ${sch.orderedSummary}`,
-      `   Offline User: ${keyInfo.offlineUser}`,
-      `   Offline Pass: ${keyInfo.offlinePass}`,
-      `   Max Systems:  ${keyInfo.maxSystems} PCs`,
-      `   Valid Until:  ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
-      `   Activation Keys (${activeDevices.length} / ${keyInfo.maxSystems}):`,
+      `   Folder:          ${folderName}\\`,
+      `   Launcher:        ${batName}`,
+      `   Key File:        school-key.json`,
+      `   Order:           ${sch.orderedSummary}`,
+      `   Offline User:    ${keyInfo.offlineUser}`,
+      `   Offline Pass:    ${keyInfo.offlinePass}`,
+      `   Activation Code: ${keyInfo.activationCode}`,
+      `   Max Systems:     ${keyInfo.maxSystems} PCs (${Math.max(0, keyInfo.maxSystems - activeDevices.length)} remaining)`,
+      `   Valid Until:     ${keyInfo.licenseExpiry.slice(0, 10)} (365 Days)`,
+      `   Activated PCs (${activeDevices.length} / ${keyInfo.maxSystems}):`,
       ...keyLines,
       ``
     );
   });
   rootFolder.file(`${safeTitle}-Logins-And-Limits.txt`, summaryLines.join("\r\n"));
+  if (codesUpdated) {
+    saveSchools(allSchools);
+  }
   const buffer = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" });
   const zipFileName = `${safeTitle}-School-Keys.zip`;
   const zipPath = path6.join(outDir, `${jobId}-${zipFileName}`);
@@ -1923,6 +1959,83 @@ app.get("/api/auth/providers", (_req, res) => {
 });
 app.get("/api/auth/microsoft", handleMicrosoftAuthStart);
 app.get("/api/auth/microsoft/callback", handleMicrosoftCallback);
+app.post("/api/license/activate", (req, res) => {
+  const { schoolId, activationCode, machineId, label } = req.body;
+  const code = (activationCode || "").trim().toUpperCase();
+  const normId = normalizeMachineId(machineId || "");
+  if (!schoolId || !code || !normId) {
+    res.status(400).json({ error: "School ID, Activation Code, and PC Machine ID are required." });
+    return;
+  }
+  const schools = loadSchools();
+  const idx = schools.findIndex((s) => s.id === schoolId);
+  if (idx === -1) {
+    res.status(404).json({ error: "School not found." });
+    return;
+  }
+  const sch = schools[idx];
+  const expectedCode = ensureSchoolActivationCode(sch).toUpperCase();
+  if (code !== expectedCode) {
+    res.status(403).json({ error: "Invalid Activation Code for this school." });
+    return;
+  }
+  const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
+  const devices = sch.activatedDevices || [];
+  const activeDevices = devices.filter((d) => !d.revoked);
+  const existing = activeDevices.find((d) => normalizeMachineId(d.machineId) === normId);
+  if (existing) {
+    res.json({
+      ok: true,
+      reused: true,
+      key: existing.key,
+      used: activeDevices.length,
+      maxSystems,
+      remaining: Math.max(0, maxSystems - activeDevices.length),
+      expiresAt: sch.licenseExpiry || null
+    });
+    return;
+  }
+  if (activeDevices.length >= maxSystems) {
+    res.status(403).json({
+      error: `All ${maxSystems} system licenses are already used. Contact TechnoSchool to upgrade.`,
+      used: activeDevices.length,
+      maxSystems,
+      remaining: 0
+    });
+    return;
+  }
+  const defaultExpiry = new Date(Date.now() + 365 * 24 * 60 * 60 * 1e3).toISOString();
+  const expiresAt = sch.licenseExpiry || defaultExpiry;
+  const key = issueLicenseKey({
+    schoolId: sch.id,
+    schoolName: sch.schoolName,
+    machineId: normId,
+    maxSystems,
+    issuedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    expiresAt
+  });
+  const device = {
+    id: `DEV-${Date.now()}-${crypto8.randomBytes(2).toString("hex").toUpperCase()}`,
+    machineId: normId,
+    label: (label || `Lab PC ${activeDevices.length + 1}`).trim(),
+    key,
+    issuedBy: "activation-code",
+    activatedAt: (/* @__PURE__ */ new Date()).toISOString(),
+    revoked: false
+  };
+  sch.activatedDevices = [device, ...devices];
+  saveSchools(schools);
+  const used = activeDevices.length + 1;
+  res.json({
+    ok: true,
+    reused: false,
+    key,
+    used,
+    maxSystems,
+    remaining: Math.max(0, maxSystems - used),
+    expiresAt
+  });
+});
 app.get("/api/users", requireSuperAdmin, (_req, res) => {
   res.json(loadUsers().map(toPublicUser));
 });

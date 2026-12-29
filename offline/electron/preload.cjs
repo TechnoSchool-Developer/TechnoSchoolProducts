@@ -5,6 +5,7 @@ contextBridge.exposeInMainWorld('technoAPI', {
   getSchoolConfig: () => ipcRenderer.invoke('get-school-config'),
   getLicenseStatus: () => ipcRenderer.invoke('get-license-status'),
   activateLicenseKey: (key) => ipcRenderer.invoke('activate-license-key', key),
+  activateWithCode: (code) => ipcRenderer.invoke('activate-with-code', code),
   launchAsset: (relativePath) => ipcRenderer.invoke('launch-asset', relativePath),
   stopActiveAsset: () => ipcRenderer.invoke('stop-active-asset'),
 });

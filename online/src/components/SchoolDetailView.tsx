@@ -538,12 +538,27 @@ export const SchoolDetailView: React.FC<SchoolDetailViewProps> = ({
                 Offline System Licenses ({activeDevices.length} / {maxSystems} Used)
               </h3>
               <p className="text-xs text-slate-500">
-                Each school PC gets a signed Hardware-ID key. PC #{maxSystems + 1} is blocked automatically.
+                Share the Activation Code below — each PC uses 1 seat automatically. PC #{maxSystems + 1} is blocked.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {school.activationCode && (
+              <button
+                type="button"
+                onClick={() => copyKey('school-code', school.activationCode!)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 font-mono text-xs font-extrabold text-indigo-700 ring-1 ring-indigo-200 transition hover:bg-indigo-100"
+                title="Copy School Activation Code"
+              >
+                <span>Code: {school.activationCode}</span>
+                {copiedId === 'school-code' ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" />
+                )}
+              </button>
+            )}
             <span
               className={`rounded-full px-3 py-1 text-xs font-extrabold ${
                 remainingSeats === 0
