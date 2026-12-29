@@ -1164,6 +1164,7 @@ async function packageExecutiveBulkZip(jobId, executiveName, schools, catalog, o
             executiveName: sch.executiveName || executiveName,
             orderId: jobId,
             orderedSeriesSummary: sch.orderedSummary,
+            allowedSelections: sch.selections || [],
             generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
             auth: {
               username: offlineUser,
@@ -1605,6 +1606,7 @@ function buildSchoolKeyJson(sch, jobId) {
       executiveName: sch.executiveName || "",
       orderId: jobId,
       orderedSeriesSummary: sch.orderedSummary,
+      allowedSelections: sch.selections || [],
       generatedAt: (/* @__PURE__ */ new Date()).toISOString(),
       activationServerUrl: "https://product.technoschool.in",
       auth: {

@@ -1024,6 +1024,7 @@ export async function packageExecutiveBulkZip(
             executiveName: sch.executiveName || executiveName,
             orderId: jobId,
             orderedSeriesSummary: sch.orderedSummary,
+            allowedSelections: sch.selections || [],
             generatedAt: new Date().toISOString(),
             auth: {
               username: offlineUser,

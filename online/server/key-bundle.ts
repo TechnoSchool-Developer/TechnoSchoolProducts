@@ -47,6 +47,7 @@ function buildSchoolKeyJson(sch: SchoolRecord, jobId: string) {
       executiveName: sch.executiveName || '',
       orderId: jobId,
       orderedSeriesSummary: sch.orderedSummary,
+      allowedSelections: sch.selections || [],
       generatedAt: new Date().toISOString(),
       activationServerUrl: 'https://product.technoschool.in',
       auth: {

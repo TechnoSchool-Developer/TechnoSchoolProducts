@@ -128,7 +128,27 @@ app.whenReady().then(() => {
     const manifestPath = path.join(getContentRoot(), 'manifest.json');
     if (fs.existsSync(manifestPath)) {
       try {
-        return JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+        const list = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+        const cfg = readSchoolConfig();
+        const allowed = cfg && Array.isArray(cfg.allowedSelections) ? cfg.allowedSelections : null;
+        if (Array.isArray(list) && allowed && allowed.length > 0) {
+          const allowedMap = new Map();
+          for (const sel of allowed) {
+            if (!sel || !sel.seriesId || !Array.isArray(sel.grades)) continue;
+            allowedMap.set(
+              String(sel.seriesId).toLowerCase(),
+              new Set(sel.grades.map((g) => Number(g)))
+            );
+          }
+          const filtered = list.filter((cls) => {
+            const serId = String(cls.seriesId || 'regular').toLowerCase();
+            const gradeSet = allowedMap.get(serId);
+            if (!gradeSet) return false;
+            return gradeSet.has(Number(cls.number));
+          });
+          if (filtered.length > 0) return filtered;
+        }
+        return list;
       } catch {
         return null;
       }
