@@ -253,11 +253,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLogin }) => {
             </svg>
             <span>Sign in with Microsoft</span>
           </button>
-
-          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-[11px] text-slate-500">
-            Super Admin default: <code className="font-bold text-slate-700">admin</code> /{' '}
-            <code className="font-bold text-slate-700">techno@2026</code>
-          </div>
         </div>
       </div>
     </div>
