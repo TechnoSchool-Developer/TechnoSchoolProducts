@@ -30,7 +30,13 @@ export function getMicrosoftConfig(req?: Request) {
     .map((d) => d.trim().toLowerCase().replace(/^@/, ''))
     .filter(Boolean);
 
-  return { clientId, clientSecret, tenantId, redirectUri, allowedDomains };
+  const superAdminEmails = new Set(
+    ['isravel@technoschool.in', ...(process.env.MICROSOFT_SUPER_ADMINS || '').split(',')]
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean)
+  );
+
+  return { clientId, clientSecret, tenantId, redirectUri, allowedDomains, superAdminEmails };
 }
 
 export function isMicrosoftConfigured(): boolean {
@@ -115,7 +121,7 @@ export async function handleMicrosoftCallback(req: Request, res: Response) {
     return;
   }
 
-  const { clientId, clientSecret, tenantId, redirectUri, allowedDomains } =
+  const { clientId, clientSecret, tenantId, redirectUri, allowedDomains, superAdminEmails } =
     getMicrosoftConfig(req);
 
   try {
@@ -168,12 +174,14 @@ export async function handleMicrosoftCallback(req: Request, res: Response) {
         u.username.toLowerCase() === email
     );
 
+    const isDesignatedSuperAdmin = superAdminEmails.has(email);
+
     if (!user) {
       const domain = email.split('@')[1] || '';
       const domainAllowed =
         allowedDomains.length > 0 && allowedDomains.includes(domain.toLowerCase());
 
-      if (!domainAllowed) {
+      if (!domainAllowed && !isDesignatedSuperAdmin) {
         res.redirect(
           `/?ms_error=${encodeURIComponent(
             `Microsoft account "${email}" is not authorized. Ask Super Admin to add your email in Manage Admins.`
@@ -188,7 +196,7 @@ export async function handleMicrosoftCallback(req: Request, res: Response) {
         email,
         fullName: displayName,
         passwordHash: hashPassword(crypto.randomBytes(24).toString('hex')),
-        role: 'admin',
+        role: isDesignatedSuperAdmin ? 'super_admin' : 'admin',
         authProvider: 'microsoft',
         active: true,
         createdAt: new Date().toISOString(),
@@ -196,6 +204,9 @@ export async function handleMicrosoftCallback(req: Request, res: Response) {
       users.push(newUser);
       saveUsers(users);
       user = newUser;
+    } else if (isDesignatedSuperAdmin && user.role !== 'super_admin') {
+      user.role = 'super_admin';
+      saveUsers(users);
     }
 
     if (!user.active) {
