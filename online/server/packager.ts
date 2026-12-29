@@ -959,6 +959,36 @@ export async function packageExecutiveBulkZip(
       throw new Error(`Compiled win-unpacked folder missing for signature ${sig}.`);
     }
 
+    // Store shared Electron engine + curriculum content ONCE per unique order signature
+    const appFolderName =
+      uniqueSignatures.length === 1 ? '_App' : `_App-${sig.replace(/[^a-zA-Z0-9_-]/g, '')}`;
+    const sharedAppDest = path.join(execFolder, appFolderName);
+    if (!fs.existsSync(sharedAppDest)) {
+      onUpdate({
+        status: 'packaging',
+        progress: Math.min(72, Math.round(52 + (gIdx / uniqueSignatures.length) * 18)),
+        message: `Copying shared app engine (${appFolderName}) once for ${groupSchools.length} school(s)...`,
+      });
+      fs.cpSync(unpackedSrc, sharedAppDest, { recursive: true });
+    }
+
+    const exeInShared = fs
+      .readdirSync(sharedAppDest)
+      .find((f) => f.toLowerCase().endsWith('.exe') && !f.toLowerCase().includes('uninstall'));
+    const sharedExeName = 'TechnoSchool.exe';
+    if (exeInShared && exeInShared !== sharedExeName) {
+      try {
+        fs.renameSync(path.join(sharedAppDest, exeInShared), path.join(sharedAppDest, sharedExeName));
+      } catch {
+        // keep original exe name if rename fails
+      }
+    }
+    const finalSharedExeName = fs.existsSync(path.join(sharedAppDest, sharedExeName))
+      ? sharedExeName
+      : exeInShared || sharedExeName;
+    const sharedExePath = path.join(sharedAppDest, finalSharedExeName);
+
+    // Create tiny per-school folders containing ONLY the school's launcher & school-key.json
     for (const sch of groupSchools) {
       let baseName = sanitizeWinName(sch.schoolName, sch.id);
       let folderName = baseName;
@@ -969,38 +999,23 @@ export async function packageExecutiveBulkZip(
       usedFolderNames.add(folderName.toLowerCase());
 
       const schoolDest = path.join(execFolder, folderName);
+      fs.mkdirSync(schoolDest, { recursive: true });
+
       onUpdate({
         status: 'packaging',
-        progress: Math.min(82, Math.round(58 + (processedSchools / schools.length) * 24)),
-        message: `Preparing ${sch.schoolName} (${processedSchools + 1}/${schools.length})...`,
+        progress: Math.min(84, Math.round(72 + (processedSchools / schools.length) * 12)),
+        message: `Creating school key & launcher for ${sch.schoolName} (${processedSchools + 1}/${schools.length})...`,
       });
 
-      fs.cpSync(unpackedSrc, schoolDest, { recursive: true });
-
-      // Rename main .exe to match the school name for easy identification
-      const exeInDir = fs
-        .readdirSync(schoolDest)
-        .find((f) => f.toLowerCase().endsWith('.exe') && !f.toLowerCase().includes('uninstall'));
-      const schoolExeName = `${folderName}.exe`;
-      if (exeInDir && exeInDir !== schoolExeName) {
-        try {
-          fs.renameSync(path.join(schoolDest, exeInDir), path.join(schoolDest, schoolExeName));
-        } catch {
-          // keep original exe name if rename fails
-        }
-      }
-
-      // Write this school's own school-config.json (public key only — never private key)
-      const configDir = path.join(schoolDest, 'resources', 'content');
-      fs.mkdirSync(configDir, { recursive: true });
       const offlineUser = sch.offlineUsername || 'school';
       const offlinePass = sch.offlinePassword || '1234';
       const passwordHash = crypto.createHash('sha256').update(offlinePass).digest('hex');
       const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
       const licenseExpiry = sch.licenseExpiry || defaultExpiry;
 
+      const keyFilePath = path.join(schoolDest, 'school-key.json');
       fs.writeFileSync(
-        path.join(configDir, 'school-config.json'),
+        keyFilePath,
         JSON.stringify(
           {
             schoolId: sch.id,
@@ -1028,10 +1043,27 @@ export async function packageExecutiveBulkZip(
         'utf-8'
       );
 
+      // Clean .bat launcher (works anywhere even if Doren\ folder is moved to another PC/USB)
+      const batFileName = `Launch ${folderName}.bat`;
+      const batContent = `@echo off\r\nstart "" "%~dp0..\\${appFolderName}\\${finalSharedExeName}" --school-config="%~dp0school-key.json"\r\n`;
+      fs.writeFileSync(path.join(schoolDest, batFileName), batContent, 'utf-8');
+
+      // Windows .lnk shortcut with TechnoSchool icon for clean 1-click launch on this PC
+      try {
+        const lnkPath = path.join(schoolDest, `${folderName}.lnk`);
+        const args = `--school-config="${keyFilePath}"`;
+        const psScript = `$ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut('${lnkPath.replace(/'/g, "''")}'); $sc.TargetPath = '${sharedExePath.replace(/'/g, "''")}'; $sc.Arguments = '${args.replace(/'/g, "''")}'; $sc.WorkingDirectory = '${sharedAppDest.replace(/'/g, "''")}'; $sc.IconLocation = '${sharedExePath.replace(/'/g, "''")},0'; $sc.Save()`;
+        await runPowerShell(psScript);
+      } catch {
+        // .bat launcher is always present as portable fallback
+      }
+
       credentialsLines.push(
         `${processedSchools + 1}. ${sch.schoolName} (${sch.city || 'N/A'})`,
         `   Folder:       ${folderName}\\`,
-        `   Executable:   ${schoolExeName}`,
+        `   Shared App:   ${appFolderName}\\${finalSharedExeName}`,
+        `   Launcher:     ${folderName}.lnk  /  ${batFileName}`,
+        `   Key File:     school-key.json`,
         `   Order:        ${sch.orderedSummary}`,
         `   Offline User: ${offlineUser}`,
         `   Offline Pass: ${offlinePass}`,

@@ -960,6 +960,26 @@ async function packageExecutiveBulkZip(jobId, executiveName, schools, catalog, o
     if (!fs2.existsSync(unpackedSrc)) {
       throw new Error(`Compiled win-unpacked folder missing for signature ${sig}.`);
     }
+    const appFolderName = uniqueSignatures.length === 1 ? "_App" : `_App-${sig.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+    const sharedAppDest = path3.join(execFolder, appFolderName);
+    if (!fs2.existsSync(sharedAppDest)) {
+      onUpdate({
+        status: "packaging",
+        progress: Math.min(72, Math.round(52 + gIdx / uniqueSignatures.length * 18)),
+        message: `Copying shared app engine (${appFolderName}) once for ${groupSchools.length} school(s)...`
+      });
+      fs2.cpSync(unpackedSrc, sharedAppDest, { recursive: true });
+    }
+    const exeInShared = fs2.readdirSync(sharedAppDest).find((f) => f.toLowerCase().endsWith(".exe") && !f.toLowerCase().includes("uninstall"));
+    const sharedExeName = "TechnoSchool.exe";
+    if (exeInShared && exeInShared !== sharedExeName) {
+      try {
+        fs2.renameSync(path3.join(sharedAppDest, exeInShared), path3.join(sharedAppDest, sharedExeName));
+      } catch {
+      }
+    }
+    const finalSharedExeName = fs2.existsSync(path3.join(sharedAppDest, sharedExeName)) ? sharedExeName : exeInShared || sharedExeName;
+    const sharedExePath = path3.join(sharedAppDest, finalSharedExeName);
     for (const sch of groupSchools) {
       let baseName = sanitizeWinName(sch.schoolName, sch.id);
       let folderName = baseName;
@@ -969,29 +989,20 @@ async function packageExecutiveBulkZip(jobId, executiveName, schools, catalog, o
       }
       usedFolderNames.add(folderName.toLowerCase());
       const schoolDest = path3.join(execFolder, folderName);
+      fs2.mkdirSync(schoolDest, { recursive: true });
       onUpdate({
         status: "packaging",
-        progress: Math.min(82, Math.round(58 + processedSchools / schools.length * 24)),
-        message: `Preparing ${sch.schoolName} (${processedSchools + 1}/${schools.length})...`
+        progress: Math.min(84, Math.round(72 + processedSchools / schools.length * 12)),
+        message: `Creating school key & launcher for ${sch.schoolName} (${processedSchools + 1}/${schools.length})...`
       });
-      fs2.cpSync(unpackedSrc, schoolDest, { recursive: true });
-      const exeInDir = fs2.readdirSync(schoolDest).find((f) => f.toLowerCase().endsWith(".exe") && !f.toLowerCase().includes("uninstall"));
-      const schoolExeName = `${folderName}.exe`;
-      if (exeInDir && exeInDir !== schoolExeName) {
-        try {
-          fs2.renameSync(path3.join(schoolDest, exeInDir), path3.join(schoolDest, schoolExeName));
-        } catch {
-        }
-      }
-      const configDir = path3.join(schoolDest, "resources", "content");
-      fs2.mkdirSync(configDir, { recursive: true });
       const offlineUser = sch.offlineUsername || "school";
       const offlinePass = sch.offlinePassword || "1234";
       const passwordHash = crypto2.createHash("sha256").update(offlinePass).digest("hex");
       const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
       const licenseExpiry = sch.licenseExpiry || defaultExpiry;
+      const keyFilePath = path3.join(schoolDest, "school-key.json");
       fs2.writeFileSync(
-        path3.join(configDir, "school-config.json"),
+        keyFilePath,
         JSON.stringify(
           {
             schoolId: sch.id,
@@ -1018,10 +1029,24 @@ async function packageExecutiveBulkZip(jobId, executiveName, schools, catalog, o
         ),
         "utf-8"
       );
+      const batFileName = `Launch ${folderName}.bat`;
+      const batContent = `@echo off\r
+start "" "%~dp0..\\${appFolderName}\\${finalSharedExeName}" --school-config="%~dp0school-key.json"\r
+`;
+      fs2.writeFileSync(path3.join(schoolDest, batFileName), batContent, "utf-8");
+      try {
+        const lnkPath = path3.join(schoolDest, `${folderName}.lnk`);
+        const args = `--school-config="${keyFilePath}"`;
+        const psScript = `$ws = New-Object -ComObject WScript.Shell; $sc = $ws.CreateShortcut('${lnkPath.replace(/'/g, "''")}'); $sc.TargetPath = '${sharedExePath.replace(/'/g, "''")}'; $sc.Arguments = '${args.replace(/'/g, "''")}'; $sc.WorkingDirectory = '${sharedAppDest.replace(/'/g, "''")}'; $sc.IconLocation = '${sharedExePath.replace(/'/g, "''")},0'; $sc.Save()`;
+        await runPowerShell(psScript);
+      } catch {
+      }
       credentialsLines.push(
         `${processedSchools + 1}. ${sch.schoolName} (${sch.city || "N/A"})`,
         `   Folder:       ${folderName}\\`,
-        `   Executable:   ${schoolExeName}`,
+        `   Shared App:   ${appFolderName}\\${finalSharedExeName}`,
+        `   Launcher:     ${folderName}.lnk  /  ${batFileName}`,
+        `   Key File:     school-key.json`,
         `   Order:        ${sch.orderedSummary}`,
         `   Offline User: ${offlineUser}`,
         `   Offline Pass: ${offlinePass}`,

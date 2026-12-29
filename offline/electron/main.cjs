@@ -142,8 +142,12 @@ app.whenReady().then(() => {
   }
 
   function readSchoolConfig() {
+    const cliConfig = getCliArg('--school-config=');
     const cliSchool = getCliArg('--school=');
-    const cfgPath = path.join(getContentRoot(), 'school-config.json');
+    const cfgPath =
+      cliConfig && fs.existsSync(cliConfig)
+        ? cliConfig
+        : path.join(getContentRoot(), 'school-config.json');
     let baseCfg = null;
     if (fs.existsSync(cfgPath)) {
       try {
