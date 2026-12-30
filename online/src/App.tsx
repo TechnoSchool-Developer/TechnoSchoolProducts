@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  BookOpen,
   Building2,
   Check,
   Download,
@@ -31,12 +32,13 @@ import { LoginScreen } from './components/LoginScreen';
 import { AdminManagementView } from './components/AdminManagementView';
 import { SchoolDetailView } from './components/SchoolDetailView';
 import { CreateSchoolOrderView } from './components/CreateSchoolOrderView';
+import { ProductsBrowserView } from './components/ProductsBrowserView';
 
 const SESSION_KEY = 'techno_portal_session';
 const VIEW_KEY = 'techno_portal_view';
 const SCHOOL_ID_KEY = 'techno_portal_school_id';
 
-type PortalView = 'schools' | 'school-detail' | 'add-school' | 'admins' | 'builds';
+type PortalView = 'schools' | 'school-detail' | 'add-school' | 'admins' | 'builds' | 'products';
 
 export const App: React.FC = () => {
   const [session, setSession] = useState<AuthSession | null>(() => {
@@ -62,7 +64,8 @@ export const App: React.FC = () => {
         saved === 'school-detail' ||
         saved === 'add-school' ||
         saved === 'admins' ||
-        saved === 'builds'
+        saved === 'builds' ||
+        saved === 'products'
       ) {
         return saved;
       }
@@ -680,6 +683,19 @@ export const App: React.FC = () => {
               <span>Schools ({schools.length})</span>
             </button>
 
+            <button
+              type="button"
+              onClick={() => setView('products')}
+              className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
+                view === 'products'
+                  ? 'bg-teal-50 text-[#00796B] ring-1 ring-teal-200'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>Products ({catalog?.series.length || 0})</span>
+            </button>
+
             {isSuperAdmin && (
               <button
                 type="button"
@@ -799,6 +815,22 @@ export const App: React.FC = () => {
                   <span>Schools ({schools.length})</span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => {
+                    setView('products');
+                    setMobileMenuOpen(false);
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-bold transition ${
+                    view === 'products'
+                      ? 'bg-teal-50 text-[#00796B] ring-1 ring-teal-200'
+                      : 'text-slate-600 hover:bg-slate-100'
+                  }`}
+                >
+                  <BookOpen className="h-4 w-4" />
+                  <span>Products ({catalog?.series.length || 0})</span>
+                </button>
+
                 {isSuperAdmin && (
                   <button
                     type="button"
@@ -903,6 +935,7 @@ export const App: React.FC = () => {
             <div className="min-w-0">
               <h1 className="truncate text-sm font-extrabold text-[#0A111F] sm:text-base">
                 {view === 'schools' && 'Registered Schools'}
+                {view === 'products' && 'ICT Products Library'}
                 {view === 'school-detail' && (selectedSchool?.schoolName || 'School Details')}
                 {view === 'add-school' && 'Create School Order'}
                 {view === 'admins' && 'Admin Account Management'}
@@ -1409,6 +1442,9 @@ export const App: React.FC = () => {
             />
           )}
 
+          {/* VIEW 2: ICT PRODUCTS LIBRARY */}
+          {view === 'products' && <ProductsBrowserView catalog={catalog} />}
+
           {/* VIEW 4: SUPER ADMIN MANAGE ADMINS */}
           {view === 'admins' && isSuperAdmin && (
             <AdminManagementView
@@ -1514,6 +1550,17 @@ export const App: React.FC = () => {
         >
           <Building2 className="h-4 w-4" />
           <span>Schools</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setView('products')}
+          className={`flex flex-col items-center gap-0.5 px-3 py-1 text-[10px] font-bold ${
+            view === 'products' ? 'text-[#00796B]' : 'text-slate-500'
+          }`}
+        >
+          <BookOpen className="h-4 w-4" />
+          <span>Products</span>
         </button>
 
         {isSuperAdmin && (
