@@ -10,6 +10,8 @@ import {
 import bannerBooksImg from '../assets/banner-books-ict.jpg';
 import { ClassItem, SchoolConfig } from '../types/curriculum';
 import { FloatingDoodles } from './FloatingDoodles';
+import { TechnoBuddy } from './TechnoBuddy';
+import { playPop } from '../utils/sounds';
 
 interface ClassHomeScreenProps {
   curriculum: ClassItem[];
@@ -70,6 +72,15 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
       <section className="relative shrink-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-r from-[#E2F5F2] via-[#FFFBF5] to-[#FFF6E9] px-6 py-6 text-[#0A111F] shadow-sm">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5 bg-gradient-to-b from-[#009688] via-[#00C2CB] to-[#FF7A00]" />
         <FloatingDoodles className="z-[5]" />
+        {/* Gliding Paper Plane */}
+        <svg
+          viewBox="0 0 28 28"
+          className="animate-plane-glide pointer-events-none absolute top-4 left-4 z-10 hidden h-6 w-6 text-[#FF7A00] md:block"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M25.5 3.5L2.5 12.2l7.8 3.1 2.4 7.7 4.4-5.1 5.6 3.6L25.5 3.5zm-4.1 3.7l-9.1 7.1-5.1-2 14.2-5.1z" />
+        </svg>
 
         {/* Seamless Edge-to-Edge Books & Laptop Illustration */}
         <div
@@ -110,6 +121,10 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
                 NEP 2020 &amp; NCF 2023
               </span>
+            </div>
+
+            <div className="pt-1">
+              <TechnoBuddy mood="wave" size="sm" message="Pick a book to begin!" />
             </div>
           </div>
         </div>
@@ -210,7 +225,10 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
                       <button
                         key={cls.id}
                         type="button"
-                        onClick={() => onSelectClass(cls)}
+                        onClick={() => {
+                          playPop();
+                          onSelectClass(cls);
+                        }}
                         style={{ animationDelay: `${Math.min(idx * 40, 320)}ms` }}
                         className={`book-card book-fun-hover animate-fade-slide-up group flex h-44 w-full overflow-hidden border border-slate-200/90 bg-gradient-to-br text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009688] ${theme.coverWash} ${theme.borderHover}`}
                       >

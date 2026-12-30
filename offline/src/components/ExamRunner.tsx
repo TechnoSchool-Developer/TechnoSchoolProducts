@@ -18,6 +18,9 @@ import {
 } from 'lucide-react';
 import { getChapterTopicIcon } from '../utils/chapterIcon';
 import { ConfettiBurst } from './ConfettiBurst';
+import { TechnoBuddy } from './TechnoBuddy';
+import { playFanfare, playGentleTryAgain } from '../utils/sounds';
+import { recordQuizResultForStickers } from '../utils/stickers';
 import {
   ChapterItem,
   ClassItem,
@@ -555,6 +558,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
 
   const questions = examBundle.questions;
   const [phase, setPhase] = useState<'intro' | 'active' | 'result'>('intro');
+  const [newStickersCount, setNewStickersCount] = useState(0);
   const [currentIdx, setCurrentIdx] = useState(0);
 
   // Answers state for all 9 types
@@ -702,6 +706,11 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
     } catch {
       // ignore
     }
+    const didPass = percentage >= examBundle.passingPercentage;
+    if (didPass) playFanfare();
+    else playGentleTryAgain();
+    const newly = recordQuizResultForStickers(percentage, didPass);
+    setNewStickersCount(newly.length);
     setPhase('result');
   };
 
@@ -1468,12 +1477,22 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
                   ))}
                 </div>
               </div>
-              <h1 className="mt-3 text-3xl font-extrabold">
-                Score: {earnedMarks} / {examBundle.totalMarks} ({percentage}%)
-              </h1>
-              <p className="mt-1 text-sm text-white/90">
-                {selectedClass.name} — {examBundle.title}
-              </p>
+              <div className="mt-3 flex items-center gap-3">
+                <TechnoBuddy mood={passed ? 'cheer' : 'think'} size="md" />
+                <div>
+                  <h1 className="text-3xl font-extrabold">
+                    Score: {earnedMarks} / {examBundle.totalMarks} ({percentage}%)
+                  </h1>
+                  <p className="mt-1 text-sm text-white/90">
+                    {selectedClass.name} — {examBundle.title}
+                    {newStickersCount > 0 && (
+                      <span className="ml-2 inline-block rounded-full bg-amber-300 px-2.5 py-0.5 text-[11px] font-extrabold text-slate-900">
+                        +{newStickersCount} New Sticker{newStickersCount === 1 ? '' : 's'}!
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="flex gap-3">
