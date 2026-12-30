@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Award, Lock, X } from 'lucide-react';
 import { ALL_STICKERS } from '../utils/stickers';
 
@@ -15,9 +16,15 @@ export const StickerAlbumModal: React.FC<StickerAlbumModalProps> = ({
 }) => {
   if (!open) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
-      <div className="animate-fade-slide-up w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      onClick={onClose}
+    >
+      <div
+        className="animate-fade-slide-up w-full max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="flex items-center justify-between bg-gradient-to-r from-[#009688] via-[#00796B] to-[#112236] px-6 py-4 text-white">
           <div className="flex items-center gap-2.5">
             <Award className="h-6 w-6 text-amber-300" />
@@ -69,6 +76,7 @@ export const StickerAlbumModal: React.FC<StickerAlbumModalProps> = ({
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
