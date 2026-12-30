@@ -125,35 +125,62 @@ app.whenReady().then(() => {
   });
 
   ipcMain.handle('get-curriculum', () => {
-    const manifestPath = path.join(getContentRoot(), 'manifest.json');
-    if (fs.existsSync(manifestPath)) {
-      try {
-        const list = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
-        const cfg = readSchoolConfig();
-        const allowed = cfg && Array.isArray(cfg.allowedSelections) ? cfg.allowedSelections : null;
-        if (Array.isArray(list) && allowed && allowed.length > 0) {
-          const allowedMap = new Map();
-          for (const sel of allowed) {
-            if (!sel || !sel.seriesId || !Array.isArray(sel.grades)) continue;
-            allowedMap.set(
-              String(sel.seriesId).toLowerCase(),
-              new Set(sel.grades.map((g) => Number(g)))
-            );
+    const contentRoot = getContentRoot();
+    const manifestPath = path.join(contentRoot, 'manifest.json');
+    const pearlManifestPath = path.join(contentRoot, 'pearl-manifest.json');
+    try {
+      const seenIds = new Set();
+      const combined = [];
+
+      if (fs.existsSync(manifestPath)) {
+        const regList = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+        if (Array.isArray(regList)) {
+          for (const cls of regList) {
+            if (cls && cls.id && !seenIds.has(cls.id)) {
+              seenIds.add(cls.id);
+              combined.push({ ...cls, seriesId: cls.seriesId || 'regular', seriesName: cls.seriesName || 'REGULAR' });
+            }
           }
-          const filtered = list.filter((cls) => {
-            const serId = String(cls.seriesId || 'regular').toLowerCase();
-            const gradeSet = allowedMap.get(serId);
-            if (!gradeSet) return false;
-            return gradeSet.has(Number(cls.number));
-          });
-          if (filtered.length > 0) return filtered;
         }
-        return list;
-      } catch {
-        return null;
       }
+
+      if (fs.existsSync(pearlManifestPath)) {
+        const pearlList = JSON.parse(fs.readFileSync(pearlManifestPath, 'utf-8'));
+        if (Array.isArray(pearlList)) {
+          for (const cls of pearlList) {
+            if (cls && cls.id && !seenIds.has(cls.id)) {
+              seenIds.add(cls.id);
+              combined.push({ ...cls, seriesId: cls.seriesId || 'pearl', seriesName: cls.seriesName || 'PEARL' });
+            }
+          }
+        }
+      }
+
+      if (combined.length === 0) return null;
+
+      const cfg = readSchoolConfig();
+      const allowed = cfg && Array.isArray(cfg.allowedSelections) ? cfg.allowedSelections : null;
+      if (allowed && allowed.length > 0) {
+        const allowedMap = new Map();
+        for (const sel of allowed) {
+          if (!sel || !sel.seriesId || !Array.isArray(sel.grades)) continue;
+          allowedMap.set(
+            String(sel.seriesId).toLowerCase(),
+            new Set(sel.grades.map((g) => Number(g)))
+          );
+        }
+        const filtered = combined.filter((cls) => {
+          const serId = String(cls.seriesId || 'regular').toLowerCase();
+          const gradeSet = allowedMap.get(serId);
+          if (!gradeSet) return false;
+          return gradeSet.has(Number(cls.number));
+        });
+        if (filtered.length > 0) return filtered;
+      }
+      return combined;
+    } catch {
+      return null;
     }
-    return null;
   });
 
   function getCliArg(prefix) {
