@@ -6,13 +6,14 @@ import {
   ExternalLink,
   Maximize2,
   Minimize2,
-  Presentation,
   Sparkles,
 } from 'lucide-react';
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { ChapterItem, ClassItem } from '../types/curriculum';
 import { getChapterTopicIcon } from '../utils/chapterIcon';
+import { ModeArtwork } from './ModeArtwork';
+import { playPop } from '../utils/sounds';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -135,8 +136,8 @@ export const PptViewer: React.FC<PptViewerProps> = ({
                 {getChapterTopicIcon(chapter.title, 'h-28 w-28')}
               </div>
 
-              <div className="relative mb-6 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-[#009688] to-[#00796B] text-white shadow-xl shadow-teal-600/25">
-                <Presentation className="h-12 w-12" />
+              <div className="relative mb-6 w-64 overflow-hidden rounded-3xl shadow-lg ring-4 ring-teal-100 transition-transform duration-300 hover:scale-105">
+                <ModeArtwork mode="ppt" className="h-40 w-full" />
               </div>
 
               <span className="rounded-full bg-teal-50 px-3.5 py-1 text-[11px] font-extrabold tracking-wider text-[#00796B] uppercase ring-1 ring-teal-200">
@@ -151,8 +152,11 @@ export const PptViewer: React.FC<PptViewerProps> = ({
                 <div className="mt-8 flex flex-col items-center gap-3">
                   <button
                     type="button"
-                    onClick={handleOpenPpsx}
-                    className="inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#009688] to-[#00796B] px-9 py-4 text-base font-extrabold text-white shadow-lg shadow-teal-600/25 transition hover:-translate-y-0.5 hover:brightness-110"
+                    onClick={() => {
+                      playPop();
+                      handleOpenPpsx();
+                    }}
+                    className="shimmer-btn jelly-btn inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#009688] to-[#00796B] px-9 py-4 text-base font-extrabold text-white shadow-lg shadow-teal-600/25 transition hover:-translate-y-0.5 hover:brightness-110"
                   >
                     <ExternalLink className="h-5 w-5" />
                     <span>Open Teaching Aid</span>

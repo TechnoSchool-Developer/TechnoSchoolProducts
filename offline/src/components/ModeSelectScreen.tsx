@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { AppMode, ChapterItem, ClassItem } from '../types/curriculum';
 import { getChapterTopicIcon } from '../utils/chapterIcon';
+import { ModeArtwork } from './ModeArtwork';
+import { playPop } from '../utils/sounds';
 
 interface ModeSelectScreenProps {
   selectedClass: ClassItem;
@@ -174,37 +176,34 @@ export const ModeSelectScreen: React.FC<ModeSelectScreenProps> = ({
             <button
               type="button"
               disabled={!opt.available}
-              onClick={() => onSelectMode(opt.mode)}
-              className={`group relative flex w-full flex-col overflow-hidden rounded-3xl border-2 border-slate-200/90 bg-white text-left shadow-sm transition-all duration-200 hover:-translate-y-2 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009688] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm ${opt.hoverRing}`}
+              onClick={() => {
+                playPop();
+                onSelectMode(opt.mode);
+              }}
+              className={`group relative flex w-full flex-col overflow-hidden rounded-3xl border-[3px] border-slate-200/90 bg-white text-left shadow-sm transition-all duration-200 hover:-translate-y-2 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009688] disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-sm ${opt.hoverRing}`}
             >
-              {/* Top School-Themed Patterned Visual Header */}
-              <div className={`relative bg-gradient-to-br p-6 pb-5 ${opt.headerWash} ${opt.patternClass}`}>
-                <div className={`absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r ${opt.topBar}`} />
-
-                <div className="mb-5 flex items-start justify-between gap-2">
-                  <div
-                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:rotate-[-3deg] ${opt.iconGradient} ${
-                      opt.mode === 'video' && opt.available ? 'animate-play-pulse' : ''
-                    }`}
-                  >
-                    {opt.icon}
-                  </div>
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-xs ring-1 ${opt.badgeBg}`}
-                  >
-                    {opt.subtitle}
-                  </span>
+              {/* Illustrated Storybook Artwork Header */}
+              <div className="relative p-3 pb-0">
+                <div className="overflow-hidden rounded-2xl transition-transform duration-300 group-hover:scale-[1.03]">
+                  <ModeArtwork mode={opt.mode} className="h-36 w-full" />
                 </div>
+                <span
+                  className={`absolute top-5 right-5 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-sm ring-1 ${opt.badgeBg}`}
+                >
+                  {opt.subtitle}
+                </span>
+              </div>
 
+              <div className="px-5 pt-4 pb-3">
                 <h2 className="text-xl font-extrabold tracking-tight text-[#112236]">
                   {opt.title}
                 </h2>
               </div>
 
               {/* Clean Tactile Footer (No filler descriptions, no counts) */}
-              <div className="flex items-center justify-end border-t border-dashed border-slate-200 bg-white px-6 py-4">
+              <div className="flex items-center justify-end border-t border-dashed border-slate-200 bg-white px-5 py-3.5">
                 <span
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-5 py-2.5 text-xs font-extrabold shadow-sm transition ${opt.btnClass}`}
+                  className={`shimmer-btn jelly-btn inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-2xl px-5 py-2.5 text-xs font-extrabold shadow-sm transition ${opt.btnClass}`}
                 >
                   <span>{opt.available ? opt.cta : 'Unavailable'}</span>
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
