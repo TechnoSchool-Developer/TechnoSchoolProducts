@@ -157,7 +157,23 @@ export const ChapterSelectScreen: React.FC<ChapterSelectScreenProps> = ({
                       Chapter {String(chapter.number).padStart(2, '0')}
                     </span>
                     <div className="mt-0.5 truncate text-[11px] font-semibold text-slate-400">
-                      {chapter.subject}
+                      {(() => {
+                        const t = chapter.title.toLowerCase();
+                        if (t.includes('paint') || t.includes('draw') || t.includes('brush') || t.includes('color') || t.includes('tux')) return 'Art & Drawing';
+                        if (t.includes('word') || t.includes('document') || t.includes('edit') || t.includes('format') || t.includes('text')) return 'Documents & Editing';
+                        if (t.includes('collage') || t.includes('photo') || t.includes('media') || t.includes('image')) return 'Media & Creativity';
+                        if (t.includes('powerpoint') || t.includes('slide') || t.includes('presentation')) return 'Presentations';
+                        if (t.includes('excel') || t.includes('sheet') || t.includes('calc') || t.includes('data')) return 'Spreadsheets & Data';
+                        if (t.includes('internet') || t.includes('web') || t.includes('html') || t.includes('mail')) return 'Web & Internet';
+                        if (t.includes('python') || t.includes('scratch') || t.includes('code') || t.includes('program') || t.includes('logic')) return 'Coding & Logic';
+                        if (t.includes('keyboard') || t.includes('mouse') || t.includes('part') || t.includes('hardware')) return 'Computer Basics';
+                        if (t.includes('screen saver') || t.includes('desktop') || t.includes('window')) return 'Windows & Desktop';
+                        if (t.includes('file') || t.includes('folder') || t.includes('manage')) return 'Files & Organization';
+                        if (t.includes('tool') || t.includes('explor') || t.includes('start')) return 'Hands-On Skills';
+                        return chapter.subject && chapter.subject !== 'Desktop Customization'
+                          ? chapter.subject
+                          : 'ICT Chapter';
+                      })()}
                     </div>
                   </div>
                 </div>

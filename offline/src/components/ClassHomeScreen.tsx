@@ -113,7 +113,7 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
             <div className="flex flex-wrap items-center gap-3 pt-0.5 text-xs font-bold text-slate-600">
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 shadow-xs ring-1 ring-slate-200/80">
                 <BookOpen className="h-3.5 w-3.5 text-[#009688]" />
-                {curriculum.length} Books / Classes
+                {curriculum.length} {curriculum.length === 1 ? 'Book / Class' : 'Books / Classes'}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 shadow-xs ring-1 ring-slate-200/80">
                 <Cpu className="h-3.5 w-3.5 text-[#F36F00]" />

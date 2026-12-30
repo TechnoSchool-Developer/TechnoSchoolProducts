@@ -680,17 +680,21 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
       {hasInAppVideo && activeVideoUrl ? (
         <div
           ref={stageRef}
-          className="book-card overflow-hidden border border-slate-200 bg-white"
+          className={`book-card overflow-hidden border border-slate-200 bg-white ${
+            isFullscreen ? 'flex h-screen w-screen flex-col rounded-none border-0' : ''
+          }`}
         >
-          <div className="flex">
+          <div className={`flex ${isFullscreen ? 'min-h-0 flex-1' : ''}`}>
             {/* Navy Stitched Book Spine */}
-            <div className="relative w-3.5 shrink-0 bg-gradient-to-b from-[#1A3350] to-[#112236]">
-              <div className="book-spine-groove absolute inset-0" />
-            </div>
+            {!isFullscreen && (
+              <div className="relative w-3.5 shrink-0 bg-gradient-to-b from-[#1A3350] to-[#112236]">
+                <div className="book-spine-groove absolute inset-0" />
+              </div>
+            )}
 
-            <div className="min-w-0 flex-1">
+            <div className={`min-w-0 flex-1 ${isFullscreen ? 'flex min-h-0 flex-col' : ''}`}>
               {/* Smartboard Annotation Toolbar */}
-              <div className="relative z-20 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 px-4 py-2">
+              <div className="relative z-20 flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/95 px-4 py-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
@@ -909,11 +913,39 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                     <Trash2 className="h-3.5 w-3.5" />
                     <span>Clear</span>
                   </button>
+
+                  {/* Prominent Always-Visible Fullscreen / Minimize Button */}
+                  <button
+                    type="button"
+                    onClick={handleFullscreen}
+                    title={isFullscreen ? 'Exit Fullscreen (Minimize)' : 'Open Fullscreen'}
+                    className={`jelly-btn ml-1 inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-extrabold shadow-sm transition ${
+                      isFullscreen
+                        ? 'bg-[#FF7A00] text-white hover:bg-[#D95F00]'
+                        : 'bg-[#112236] text-white hover:bg-[#1a3350]'
+                    }`}
+                  >
+                    {isFullscreen ? (
+                      <>
+                        <Minimize2 className="h-3.5 w-3.5" />
+                        <span>Minimize</span>
+                      </>
+                    ) : (
+                      <>
+                        <Maximize2 className="h-3.5 w-3.5" />
+                        <span>Fullscreen</span>
+                      </>
+                    )}
+                  </button>
                 </div>
               </div>
 
               {/* Video + Transparent Drawing Canvas Overlay */}
-              <div className="relative aspect-video w-full bg-[#0B1528]">
+              <div
+                className={`relative w-full bg-[#0B1528] ${
+                  isFullscreen ? 'min-h-0 flex-1' : 'aspect-video'
+                }`}
+              >
                 <video
                   key={activeVideoUrl}
                   ref={videoRef}

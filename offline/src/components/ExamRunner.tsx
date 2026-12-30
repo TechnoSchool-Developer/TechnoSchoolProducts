@@ -16,10 +16,11 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { getChapterTopicIcon } from '../utils/chapterIcon';
 import { ConfettiBurst } from './ConfettiBurst';
 import { TechnoBuddy } from './TechnoBuddy';
-import { playFanfare, playGentleTryAgain } from '../utils/sounds';
+import { ModeArtwork } from './ModeArtwork';
+import { FloatingDoodles } from './FloatingDoodles';
+import { playFanfare, playGentleTryAgain, playPop } from '../utils/sounds';
 import { recordQuizResultForStickers } from '../utils/stickers';
 import {
   ChapterItem,
@@ -717,61 +718,95 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
   // 1. INTRO SCREEN — Hardcover Quiz Booklet Cover
   if (phase === 'intro') {
     return (
-      <div className="animate-fade-slide-up mx-auto flex min-h-[calc(100vh-88px)] max-w-3xl flex-col justify-center px-4 py-8 sm:px-6">
-        <div className="mb-4">
+      <div className="animate-fade-slide-up relative mx-auto flex min-h-[calc(100vh-88px)] max-w-5xl flex-col justify-center px-4 py-8 sm:px-6">
+        <FloatingDoodles className="opacity-70" />
+
+        <div className="relative z-10 mb-4">
           <button
             type="button"
             onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:border-[#FF7A00]/50 hover:text-[#D95F00]"
+            className="jelly-btn inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 shadow-xs transition hover:border-[#FF7A00]/50 hover:text-[#D95F00]"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back</span>
           </button>
         </div>
 
-        <div className="book-card flex overflow-hidden border border-slate-200/90 bg-white">
+        <div className="book-card relative z-10 flex overflow-hidden rounded-3xl border-2 border-slate-200/90 bg-white shadow-xl">
           {/* Vibrant Orange Stitched Book Spine */}
           <div className="relative w-4 shrink-0 bg-gradient-to-b from-[#FF7A00] to-[#D95F00]">
             <div className="book-spine-groove absolute inset-0" />
           </div>
 
-          <div className="relative flex-1">
+          <div className="relative grid flex-1 md:grid-cols-12">
             {/* Clipped Quiz Ribbon Bookmark */}
-            <div className="bookmark-ribbon absolute top-0 right-7 bg-gradient-to-b from-[#FF7A00] to-[#D95F00] px-3 pt-2 pb-3 text-[9px] font-extrabold tracking-wider text-white uppercase shadow-sm">
+            <div className="bookmark-ribbon absolute top-0 right-7 z-20 bg-gradient-to-b from-[#FF7A00] to-[#D95F00] px-3 pt-2 pb-3 text-[9px] font-extrabold tracking-wider text-white uppercase shadow-sm">
               Quiz
             </div>
 
-            <div className="pattern-ruled relative bg-gradient-to-br from-[#FFF4E6] via-white to-[#E2F5F2]/60 px-8 py-8 text-[#0A111F]">
-              <div className="pointer-events-none absolute right-6 bottom-4 text-[#FF7A00]/[0.08]">
-                {getChapterTopicIcon(chapter.title, 'h-24 w-24')}
+            {/* Left Column: 3D Pixar-Style Practice Test Illustration + TechnoBuddy */}
+            <div className="flex flex-col items-center justify-between gap-4 bg-gradient-to-br from-[#FFF4E6] via-[#FFFBF5] to-[#E2F5F2]/70 p-6 md:col-span-5">
+              <div className="w-full overflow-hidden rounded-3xl border-4 border-white shadow-lg transition-transform duration-300 hover:scale-[1.03]">
+                <ModeArtwork mode="exam" className="h-56 w-full md:h-64" />
               </div>
-
-              <span className="inline-block rounded-full bg-white px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#D95F00] uppercase shadow-xs ring-1 ring-orange-200">
-                {selectedClass.name} • Chapter {chapter.number} • Practice Test
-              </span>
-
-              <h1 className="mt-3 pr-16 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                {examBundle.title}
-              </h1>
-
-              <div className="mt-4 flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
-                <span className="rounded-lg bg-white px-3 py-1.5 text-[#112236] shadow-xs ring-1 ring-slate-200">
-                  {questions.length} Questions
-                </span>
-                <span className="rounded-lg bg-white px-3 py-1.5 text-[#00796B] shadow-xs ring-1 ring-teal-200">
-                  {examBundle.totalMarks} Total Marks
-                </span>
-                <span className="rounded-lg bg-white px-3 py-1.5 text-[#D95F00] shadow-xs ring-1 ring-orange-200">
-                  {examBundle.durationMinutes} Minutes
-                </span>
-              </div>
+              <TechnoBuddy mood="wave" size="sm" message="Ready to earn a star?" />
             </div>
 
-            <div className="border-t border-dashed border-slate-200 bg-white p-8">
+            {/* Right Column: Quiz Details, Friendly Tips & Shimmer CTA */}
+            <div className="pattern-ruled flex flex-col justify-between p-7 sm:p-9 md:col-span-7">
+              <div>
+                <span className="inline-block rounded-full bg-orange-50 px-3 py-1 text-[11px] font-extrabold tracking-wider text-[#D95F00] uppercase shadow-xs ring-1 ring-orange-200">
+                  {selectedClass.name} • Chapter {chapter.number} • Practice Test
+                </span>
+
+                <h1 className="mt-3 pr-10 text-2xl font-extrabold tracking-tight text-[#0A111F] sm:text-3xl">
+                  {examBundle.title}
+                </h1>
+
+                <div className="mt-5 grid grid-cols-3 gap-2.5 text-center">
+                  <div className="rounded-2xl border border-slate-200 bg-white px-3 py-3 shadow-xs">
+                    <div className="text-xl font-extrabold text-[#112236]">{questions.length}</div>
+                    <div className="text-[10px] font-bold tracking-wide text-slate-500 uppercase">
+                      Questions
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-teal-200 bg-teal-50/60 px-3 py-3 shadow-xs">
+                    <div className="text-xl font-extrabold text-[#00796B]">{examBundle.totalMarks}</div>
+                    <div className="text-[10px] font-bold tracking-wide text-[#00796B] uppercase">
+                      Total Marks
+                    </div>
+                  </div>
+                  <div className="rounded-2xl border border-orange-200 bg-orange-50/60 px-3 py-3 shadow-xs">
+                    <div className="text-xl font-extrabold text-[#D95F00]">{examBundle.durationMinutes}m</div>
+                    <div className="text-[10px] font-bold tracking-wide text-[#D95F00] uppercase">
+                      Minutes
+                    </div>
+                  </div>
+                </div>
+
+                <div className="mt-5 space-y-2 rounded-2xl border border-dashed border-slate-200 bg-white/90 p-4 text-xs font-semibold text-slate-600">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#009688]" />
+                    <span>Read each question carefully &amp; answer at your own pace.</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF7A00]" />
+                    <span>See all correct answers in the Answer Key Review at the end.</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-400" />
+                    <span>Pass to unlock confetti &amp; shiny Trophy Stickers!</span>
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="button"
-                onClick={startExam}
-                className="w-full rounded-2xl bg-gradient-to-r from-[#FF7A00] to-[#D95F00] py-4 text-base font-extrabold text-white shadow-lg shadow-orange-500/25 transition hover:-translate-y-0.5 hover:brightness-110"
+                onClick={() => {
+                  playPop();
+                  startExam();
+                }}
+                className="shimmer-btn jelly-btn mt-6 w-full rounded-2xl bg-gradient-to-r from-[#FF7A00] to-[#D95F00] py-4 text-base font-extrabold text-white shadow-lg shadow-orange-500/25 transition hover:-translate-y-0.5 hover:brightness-110"
               >
                 Start Practice Test ({questions.length} Questions • {examBundle.totalMarks} Marks)
               </button>
