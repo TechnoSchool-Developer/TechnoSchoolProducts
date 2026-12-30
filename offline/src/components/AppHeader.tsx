@@ -115,6 +115,12 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
     playPop();
   };
 
+  useEffect(() => {
+    const onOpen = () => openStickers();
+    window.addEventListener('techno:open-stickers', onOpen);
+    return () => window.removeEventListener('techno:open-stickers', onOpen);
+  }, []);
+
   return (
     <header className="sticky top-0 z-30 shrink-0 border-b border-slate-200/90 bg-white/95 shadow-xs backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -151,56 +157,6 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 </span>
               )}
             </button>
-          )}
-
-          {!isExamMode && (
-            <>
-              {/* Classroom Mood Theme Dots */}
-              <div
-                className="hidden items-center gap-1 rounded-xl border border-slate-200 bg-slate-50/90 px-2 py-1.5 md:flex"
-                title="Pick Your Classroom Mood"
-              >
-                {THEMES.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => {
-                      setTheme(t.id);
-                      playPop();
-                    }}
-                    title={t.label}
-                    className={`h-4 w-4 rounded-full border transition ${
-                      theme === t.id ? 'scale-115 border-slate-700 ring-2 ring-teal-300' : 'border-slate-300 hover:scale-110'
-                    }`}
-                    style={{ backgroundColor: t.dot }}
-                  />
-                ))}
-              </div>
-
-              {/* My Sticker Book Button */}
-              <button
-                type="button"
-                onClick={openStickers}
-                className="jelly-btn inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-extrabold text-amber-700 shadow-xs transition hover:bg-amber-100"
-                title="My Sticker Book"
-              >
-                <Award className="h-3.5 w-3.5 text-amber-500" />
-                <span className="hidden sm:inline">Stickers</span>
-                <span className="rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] text-white">
-                  {earnedStickers.length}
-                </span>
-              </button>
-
-              {/* Fun Sound Effects Toggle */}
-              <button
-                type="button"
-                onClick={toggleSound}
-                className="rounded-xl border border-slate-200 bg-white p-1.5 text-slate-600 shadow-xs transition hover:bg-slate-50"
-                title={muted ? 'Turn Sounds ON' : 'Mute Sounds'}
-              >
-                {muted ? <VolumeX className="h-4 w-4 text-slate-400" /> : <Volume2 className="h-4 w-4 text-[#009688]" />}
-              </button>
-            </>
           )}
 
           {selectedClass && !isExamMode && (

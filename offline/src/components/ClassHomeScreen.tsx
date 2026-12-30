@@ -11,7 +11,9 @@ import bannerBooksImg from '../assets/banner-books-ict.jpg';
 import { ClassItem, SchoolConfig } from '../types/curriculum';
 import { FloatingDoodles } from './FloatingDoodles';
 import { TechnoBuddy } from './TechnoBuddy';
+import { ModeArtwork } from './ModeArtwork';
 import { playPop } from '../utils/sounds';
+import { ALL_STICKERS, getEarnedStickers } from '../utils/stickers';
 
 interface ClassHomeScreenProps {
   curriculum: ClassItem[];
@@ -67,7 +69,7 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
   const totalChapters = curriculum.reduce((sum, cls) => sum + cls.chapters.length, 0);
 
   return (
-    <div className="animate-fade-slide-up mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
+    <div className="animate-fade-slide-up mx-auto flex max-w-[1420px] flex-col gap-5 px-4 py-5 sm:px-6 lg:px-8">
       {/* Creative Library Hero Banner */}
       <section className="relative shrink-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-r from-[#E2F5F2] via-[#FFFBF5] to-[#FFF6E9] px-6 py-6 text-[#0A111F] shadow-sm">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5 bg-gradient-to-b from-[#009688] via-[#00C2CB] to-[#FF7A00]" />
@@ -126,6 +128,30 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
             <div className="pt-1">
               <TechnoBuddy mood="wave" size="sm" message="Pick a book to begin!" />
             </div>
+          </div>
+
+          {/* Middle 4 Mini 3D Mode Preview Cards */}
+          <div className="hidden grid-cols-2 gap-2.5 xl:grid xl:mr-[260px]">
+            {(
+              [
+                { mode: 'ppt', label: 'Teaching Aid', ring: 'border-teal-200/90 text-[#00796B]' },
+                { mode: 'video', label: 'CBT Video', ring: 'border-sky-200/90 text-[#112236]' },
+                { mode: 'exam', label: 'Practice Test', ring: 'border-orange-200/90 text-[#D95F00]' },
+                { mode: 'template', label: 'Templates', ring: 'border-amber-200/90 text-amber-700' },
+              ] as const
+            ).map((card) => (
+              <div
+                key={card.mode}
+                className={`book-fun-hover flex w-[132px] flex-col overflow-hidden rounded-2xl border-2 bg-white/95 p-1.5 shadow-sm backdrop-blur-xs ${card.ring}`}
+              >
+                <div className="overflow-hidden rounded-xl">
+                  <ModeArtwork mode={card.mode} className="h-[60px] w-full" />
+                </div>
+                <span className="pt-1 text-center text-[10px] font-extrabold">
+                  {card.label}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -278,6 +304,22 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
                       </button>
                     );
                   })}
+
+                {/* Fill trailing empty slot on 5-col grid with cheerful Sticker Book card */}
+                {items.length % 5 !== 0 && (
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event('techno:open-stickers'))}
+                    className="book-card book-fun-hover group flex h-44 w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-amber-300 bg-gradient-to-br from-amber-50 via-white to-orange-50/70 p-4 text-center shadow-xs transition hover:border-amber-400"
+                    title="Open My Sticker Book"
+                  >
+                    <TechnoBuddy mood="cheer" size="sm" />
+                    <div className="text-sm font-extrabold text-[#112236]">My Sticker Book</div>
+                    <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-extrabold text-amber-700 ring-1 ring-amber-200">
+                      {getEarnedStickers().length} / {ALL_STICKERS.length} Unlocked
+                    </span>
+                  </button>
+                )}
               </div>
 
               <div className="shelf-rail mt-3 hidden lg:block" />
