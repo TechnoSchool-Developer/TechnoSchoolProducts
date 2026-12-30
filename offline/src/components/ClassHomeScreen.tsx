@@ -167,54 +167,56 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {uniqueSeries.length > 1 && (
-            <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80">
-              <button
-                type="button"
-                onClick={() => setSeriesFilter('All')}
-                className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                  seriesFilter === 'All'
-                    ? 'bg-[#009688] text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                All Series
-              </button>
-              {uniqueSeries.map((s) => (
+        {curriculum.length > 1 && (
+          <div className="flex flex-wrap items-center gap-2">
+            {uniqueSeries.length > 1 && (
+              <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80">
                 <button
-                  key={s}
                   type="button"
-                  onClick={() => setSeriesFilter(s)}
+                  onClick={() => setSeriesFilter('All')}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
-                    seriesFilter === s
+                    seriesFilter === 'All'
                       ? 'bg-[#009688] text-white shadow-xs'
                       : 'text-slate-600 hover:bg-slate-100'
                   }`}
                 >
-                  {s}
+                  All Series
+                </button>
+                {uniqueSeries.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => setSeriesFilter(s)}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
+                      seriesFilter === s
+                        ? 'bg-[#009688] text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-slate-100'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80">
+              {(['All', 'Primary', 'Middle', 'Senior'] as const).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => setLevelFilter(level)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    levelFilter === level
+                      ? 'bg-[#112236] text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-[#112236]'
+                  }`}
+                >
+                  {level === 'All' ? 'All' : level}
                 </button>
               ))}
             </div>
-          )}
-
-          <div className="flex items-center gap-1 rounded-xl bg-white p-1 shadow-xs ring-1 ring-slate-200/80">
-            {(['All', 'Primary', 'Middle', 'Senior'] as const).map((level) => (
-              <button
-                key={level}
-                type="button"
-                onClick={() => setLevelFilter(level)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                  levelFilter === level
-                    ? 'bg-[#112236] text-white shadow-xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-[#112236]'
-                }`}
-              >
-                {level === 'All' ? 'All' : level}
-              </button>
-            ))}
           </div>
-        </div>
+        )}
       </div>
 
       {/* 3D Hardcover Textbook Bookshelf Grouped by Series */}
@@ -320,12 +322,129 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
                     </span>
                   </button>
                 )}
+
+                {/* Wide Welcome Tip Card when shelf has only 1–2 classes */}
+                {items.length <= 2 && (
+                  <div
+                    className={`hidden h-44 flex-col justify-between rounded-2xl border border-teal-200/80 bg-gradient-to-r from-[#E6F7F5] via-white to-[#FFF6E9] p-5 shadow-xs lg:flex ${
+                      items.length === 1 ? 'lg:col-span-3' : 'lg:col-span-2'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider text-[#00796B] uppercase ring-1 ring-teal-200">
+                          <Sparkles className="h-3 w-3 text-[#FF7A00]" />
+                          Ready to Learn
+                        </span>
+                        <h4 className="mt-2 text-lg font-extrabold text-[#0A111F]">
+                          Jump straight into {items[0].name}
+                        </h4>
+                        <p className="mt-0.5 text-xs font-medium text-slate-600">
+                          Open presentations, watch CBT videos with drawing tools, complete quizzes &amp; earn trophy stickers!
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playPop();
+                          onSelectClass(items[0]);
+                        }}
+                        className="shimmer-btn jelly-btn inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#009688] to-[#00796B] px-5 py-2.5 text-xs font-extrabold text-white shadow-md shadow-teal-600/20"
+                      >
+                        <span>Start {items[0].name}</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold text-slate-500">
+                      <span className="rounded-lg bg-white px-2.5 py-1 ring-1 ring-slate-200">
+                        4 Activity Modes
+                      </span>
+                      <span className="rounded-lg bg-white px-2.5 py-1 ring-1 ring-slate-200">
+                        Smartboard Drawing Tools
+                      </span>
+                      <span className="rounded-lg bg-white px-2.5 py-1 ring-1 ring-slate-200">
+                        100% Offline Ready
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="shelf-rail mt-3 hidden lg:block" />
             </section>
           );
         })}
+
+        {/* Bottom Explore 4 Activity Modes Showcase (fills open desk space cleanly on small selections) */}
+        {curriculum.length <= 5 && curriculum[0] && (
+          <section className="space-y-3 pt-1">
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-extrabold tracking-tight text-[#0A111F]">
+                Explore Classroom Activities
+              </h3>
+              <span className="text-xs font-bold text-slate-400">
+                Inside every chapter of {curriculum[0].name}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(
+                [
+                  {
+                    mode: 'ppt',
+                    title: 'Teaching Aid',
+                    subtitle: 'Interactive Slides',
+                    border: 'border-teal-200 hover:border-[#009688]',
+                    badge: 'bg-teal-50 text-[#00796B]',
+                  },
+                  {
+                    mode: 'video',
+                    title: 'CBT Video',
+                    subtitle: 'Watch & Draw Tools',
+                    border: 'border-sky-200 hover:border-[#112236]',
+                    badge: 'bg-sky-50 text-[#112236]',
+                  },
+                  {
+                    mode: 'exam',
+                    title: 'Practice Test',
+                    subtitle: 'Fun Quizzes & Stars',
+                    border: 'border-orange-200 hover:border-[#FF7A00]',
+                    badge: 'bg-orange-50 text-[#D95F00]',
+                  },
+                  {
+                    mode: 'template',
+                    title: 'Templates',
+                    subtitle: 'Ready Worksheets',
+                    border: 'border-amber-200 hover:border-amber-500',
+                    badge: 'bg-amber-50 text-amber-700',
+                  },
+                ] as const
+              ).map((card) => (
+                <button
+                  key={card.mode}
+                  type="button"
+                  onClick={() => {
+                    playPop();
+                    onSelectClass(curriculum[0]);
+                  }}
+                  className={`book-fun-hover group flex flex-col overflow-hidden rounded-3xl border-2 bg-white p-2.5 text-left shadow-sm transition hover:shadow-lg ${card.border}`}
+                >
+                  <div className="overflow-hidden rounded-2xl">
+                    <ModeArtwork mode={card.mode} className="h-36 w-full transition-transform duration-300 group-hover:scale-105" />
+                  </div>
+                  <div className="flex items-center justify-between px-2 pt-3 pb-1">
+                    <div>
+                      <div className="text-sm font-extrabold text-[#0A111F]">{card.title}</div>
+                      <div className="text-[11px] font-medium text-slate-500">{card.subtitle}</div>
+                    </div>
+                    <span className={`rounded-full px-2.5 py-1 text-[10px] font-extrabold ${card.badge}`}>
+                      Open →
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );
