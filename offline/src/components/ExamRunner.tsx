@@ -12,10 +12,12 @@ import {
   Clock,
   Flag,
   RotateCcw,
+  Star,
   X,
   XCircle,
 } from 'lucide-react';
 import { getChapterTopicIcon } from '../utils/chapterIcon';
+import { ConfettiBurst } from './ConfettiBurst';
 import {
   ChapterItem,
   ClassItem,
@@ -1424,9 +1426,19 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
   const percentage =
     examBundle.totalMarks > 0 ? Math.round((earnedMarks / examBundle.totalMarks) * 100) : 0;
   const passed = percentage >= examBundle.passingPercentage;
+  const starsEarned = percentage >= 85 ? 3 : percentage >= 60 ? 2 : percentage > 0 ? 1 : 0;
+  const cheerLabel =
+    percentage >= 85
+      ? 'Super Star!'
+      : percentage >= 60
+      ? 'Great Job!'
+      : passed
+      ? 'Well Done!'
+      : 'Keep Practicing!';
 
   return (
     <div className="animate-fade-slide-up mx-auto max-w-4xl px-4 py-8 sm:px-6">
+      <ConfettiBurst active={passed} />
       <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
         <div
           className={`px-8 py-8 text-white ${
@@ -1437,10 +1449,25 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
         >
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase">
-                <Award className="h-3.5 w-3.5" />
-                {passed ? 'Passed!' : 'Needs Practice'}
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3 py-1 text-xs font-bold uppercase">
+                  <Award className="h-3.5 w-3.5" />
+                  {cheerLabel}
+                </span>
+                <div className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1">
+                  {[1, 2, 3].map((s) => (
+                    <Star
+                      key={s}
+                      style={{ animationDelay: `${s * 140}ms` }}
+                      className={`h-4 w-4 ${
+                        s <= starsEarned
+                          ? 'animate-star-pop fill-amber-300 text-amber-200'
+                          : 'text-white/35'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
               <h1 className="mt-3 text-3xl font-extrabold">
                 Score: {earnedMarks} / {examBundle.totalMarks} ({percentage}%)
               </h1>
@@ -1453,7 +1480,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
               <button
                 type="button"
                 onClick={startExam}
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow-sm"
+                className="jelly-btn inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-slate-900 shadow-sm"
               >
                 <RotateCcw className="h-4 w-4" />
                 <span>Retake</span>
@@ -1461,7 +1488,7 @@ export const ExamRunner: React.FC<ExamRunnerProps> = ({
               <button
                 type="button"
                 onClick={onBack}
-                className="inline-flex items-center gap-2 rounded-xl bg-slate-900/30 px-4 py-2.5 text-xs font-extrabold text-white"
+                className="jelly-btn inline-flex items-center gap-2 rounded-xl bg-slate-900/30 px-4 py-2.5 text-xs font-extrabold text-white"
               >
                 <span>Back</span>
               </button>

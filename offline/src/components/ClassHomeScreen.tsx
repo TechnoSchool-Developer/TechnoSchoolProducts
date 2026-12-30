@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import bannerBooksImg from '../assets/banner-books-ict.jpg';
 import { ClassItem, SchoolConfig } from '../types/curriculum';
+import { FloatingDoodles } from './FloatingDoodles';
 
 interface ClassHomeScreenProps {
   curriculum: ClassItem[];
@@ -68,6 +69,7 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
       {/* Creative Library Hero Banner */}
       <section className="relative shrink-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-gradient-to-r from-[#E2F5F2] via-[#FFFBF5] to-[#FFF6E9] px-6 py-6 text-[#0A111F] shadow-sm">
         <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-1.5 bg-gradient-to-b from-[#009688] via-[#00C2CB] to-[#FF7A00]" />
+        <FloatingDoodles className="z-[5]" />
 
         {/* Seamless Edge-to-Edge Books & Laptop Illustration */}
         <div
@@ -210,7 +212,7 @@ export const ClassHomeScreen: React.FC<ClassHomeScreenProps> = ({
                         type="button"
                         onClick={() => onSelectClass(cls)}
                         style={{ animationDelay: `${Math.min(idx * 40, 320)}ms` }}
-                        className={`book-card animate-fade-slide-up group flex h-44 w-full overflow-hidden border border-slate-200/90 bg-gradient-to-br text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009688] ${theme.coverWash} ${theme.borderHover}`}
+                        className={`book-card book-fun-hover animate-fade-slide-up group flex h-44 w-full overflow-hidden border border-slate-200/90 bg-gradient-to-br text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#009688] ${theme.coverWash} ${theme.borderHover}`}
                       >
                         {/* Left Colored Book Spine with Stitched Groove */}
                         <div className={`relative w-3.5 shrink-0 ${theme.spine}`}>

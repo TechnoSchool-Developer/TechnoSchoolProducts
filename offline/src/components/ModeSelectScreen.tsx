@@ -183,7 +183,9 @@ export const ModeSelectScreen: React.FC<ModeSelectScreenProps> = ({
 
                 <div className="mb-5 flex items-start justify-between gap-2">
                   <div
-                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:rotate-[-3deg] ${opt.iconGradient}`}
+                    className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br shadow-lg transition-transform duration-200 group-hover:scale-110 group-hover:rotate-[-3deg] ${opt.iconGradient} ${
+                      opt.mode === 'video' && opt.available ? 'animate-play-pulse' : ''
+                    }`}
                   >
                     {opt.icon}
                   </div>
