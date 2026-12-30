@@ -14,6 +14,24 @@ function getContentRoot() {
   return path.join(process.resourcesPath, 'content');
 }
 
+function getDownloadedContentRoot() {
+  return path.join(app.getPath('userData'), 'content');
+}
+
+function resolveContentFile(relPath) {
+  const downloadedRoot = path.resolve(getDownloadedContentRoot());
+  const downloadedCandidate = path.resolve(downloadedRoot, relPath);
+  if (downloadedCandidate.startsWith(downloadedRoot) && fs.existsSync(downloadedCandidate)) {
+    return downloadedCandidate;
+  }
+  const bundledRoot = path.resolve(getContentRoot());
+  const bundledCandidate = path.resolve(bundledRoot, relPath);
+  if (bundledCandidate.startsWith(bundledRoot) && fs.existsSync(bundledCandidate)) {
+    return bundledCandidate;
+  }
+  return null;
+}
+
 function stopActiveChild() {
   if (activeChildProcess && !activeChildProcess.killed) {
     try {
@@ -81,10 +99,9 @@ app.whenReady().then(() => {
     try {
       const url = new URL(request.url);
       const relPath = decodeURIComponent(url.pathname).replace(/^\/+/, '');
-      const contentRoot = path.resolve(getContentRoot());
-      const fullPath = path.resolve(contentRoot, relPath);
+      const fullPath = resolveContentFile(relPath);
 
-      if (!fullPath.startsWith(contentRoot) || !fs.existsSync(fullPath)) {
+      if (!fullPath) {
         return new Response('Not Found', { status: 404 });
       }
 
@@ -230,11 +247,10 @@ app.whenReady().then(() => {
 
   ipcMain.handle('launch-asset', async (_event, relativePath) => {
     try {
-      const contentRoot = path.resolve(getContentRoot());
-      const fullPath = path.resolve(contentRoot, relativePath);
+      const fullPath = resolveContentFile(relativePath);
 
-      if (!fullPath.startsWith(contentRoot) || !fs.existsSync(fullPath)) {
-        return { ok: false, error: 'Asset file not found on disk.' };
+      if (!fullPath) {
+        return { ok: false, error: 'Asset file not found on disk. Download this class pack first.' };
       }
 
       const ext = path.extname(fullPath).toLowerCase();
