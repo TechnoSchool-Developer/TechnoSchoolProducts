@@ -950,7 +950,7 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   key={activeVideoUrl}
                   ref={videoRef}
                   src={activeVideoUrl}
-                  className="h-full w-full object-contain"
+                  className={`h-full w-full ${isFullscreen ? 'object-cover' : 'object-contain'}`}
                   onTimeUpdate={() => {
                     const v = videoRef.current;
                     if (!v || !v.duration) return;
@@ -1141,8 +1141,8 @@ export const VideoPlayer: React.FC<VideoPlayerProps> = ({
                   </div>
                 </div>
 
-                {/* Multi-Video Playlist Switcher */}
-                {mp4Items.length > 1 && (
+                {/* Multi-Video Playlist Switcher (hidden in fullscreen for edge-to-edge video) */}
+                {mp4Items.length > 1 && !isFullscreen && (
                   <div className="mt-4 flex flex-wrap gap-2 border-t border-dashed border-slate-200 pt-3.5">
                     {mp4Items.map((vid, idx) => (
                       <button
