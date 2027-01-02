@@ -388,7 +388,7 @@ function writeLicenseKeyPairLocal(pair) {
   fs.mkdirSync(path2.dirname(KEYS_FILE), { recursive: true });
   fs.writeFileSync(KEYS_FILE, JSON.stringify(pair, null, 2), "utf-8");
 }
-function getPublicKeyPem2() {
+function getPublicKeyPem() {
   return loadOrCreateKeyPair().publicKeyPem;
 }
 function issueLicenseKey(payload) {
@@ -734,7 +734,7 @@ async function packageSchoolExe(jobId, order, catalog, onUpdate) {
           schoolId: order.id || jobId,
           maxSystems: Math.max(1, Number(order.maxSystems) || 30),
           expiresAt: order.licenseExpiry || null,
-          publicKeyPem: getPublicKeyPem2()
+          publicKeyPem: getPublicKeyPem()
         }
       },
       null,
@@ -888,7 +888,7 @@ async function packageAndroidBundle(jobId, order, catalog, onUpdate) {
           schoolId: order.id || jobId,
           maxSystems: Math.max(1, Number(order.maxSystems) || 30),
           expiresAt: order.licenseExpiry || null,
-          publicKeyPem: getPublicKeyPem2()
+          publicKeyPem: getPublicKeyPem()
         }
       },
       null,
@@ -1175,7 +1175,7 @@ async function packageExecutiveBulkZip(jobId, executiveName, schools, catalog, o
               schoolId: sch.id,
               maxSystems,
               expiresAt: licenseExpiry,
-              publicKeyPem: getPublicKeyPem2()
+              publicKeyPem: getPublicKeyPem()
             }
           },
           null,
@@ -1636,7 +1636,7 @@ function buildSchoolKeyJson(sch, jobId) {
         activationCode,
         maxSystems,
         expiresAt: licenseExpiry,
-        publicKeyPem: getPublicKeyPem2()
+        publicKeyPem: getPublicKeyPem()
       }
     }
   };

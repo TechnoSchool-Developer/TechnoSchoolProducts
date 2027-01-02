@@ -24,6 +24,7 @@ import {
   packageSharedBundle,
 } from './packager.ts';
 import {
+  getPublicKeyPem,
   issueLicenseKey,
   normalizeMachineId,
   writeLicenseKeyPairLocal,
