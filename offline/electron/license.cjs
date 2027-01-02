@@ -330,31 +330,72 @@ async function activateWithCode(app, schoolConfig, activationCode) {
     return { ok: false, error: 'Please enter the Activation Code.', machineId };
   }
 
-  const serverBase = (
+  const primaryBase = (
     schoolConfig?.activationServerUrl ||
     'https://product.technoschool.in'
   ).replace(/\/+$/, '');
+  const fallbackBase = 'https://technoschool-api.onrender.com';
+  const endpoints = primaryBase === fallbackBase ? [primaryBase] : [primaryBase, fallbackBase];
+
+  // Prefer Electron net.fetch (uses Windows OS DNS/proxy/TLS stack just like Chrome)
+  let fetchFn = globalThis.fetch;
+  try {
+    const electronMod = require('electron');
+    if (electronMod && electronMod.net && typeof electronMod.net.fetch === 'function') {
+      fetchFn = electronMod.net.fetch.bind(electronMod.net);
+    }
+  } catch {
+    // fallback to global fetch
+  }
+
+  let lastErr = '';
+  let data = null;
+  let usedBase = primaryBase;
+
+  for (const base of endpoints) {
+    try {
+      const resp = await fetchFn(`${base}/api/license/activate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          schoolId: licCfg?.schoolId || undefined,
+          activationCode: code,
+          machineId,
+          label: os.hostname(),
+        }),
+      });
+      const text = await resp.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        lastErr = `HTTP ${resp.status} (non-JSON response from ${base})`;
+        continue;
+      }
+      if (!resp.ok || !parsed.ok || !parsed.key) {
+        return {
+          ok: false,
+          error: parsed.error || `Activation failed (HTTP ${resp.status}).`,
+          machineId,
+        };
+      }
+      data = parsed;
+      usedBase = base;
+      break;
+    } catch (err) {
+      lastErr = (err && (err.message || String(err))) || 'Network error';
+    }
+  }
+
+  if (!data) {
+    return {
+      ok: false,
+      error: `Could not reach activation server (${lastErr}). Check internet or use "Offline Machine ID Key".`,
+      machineId,
+    };
+  }
 
   try {
-    const resp = await fetch(`${serverBase}/api/license/activate`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        schoolId: licCfg?.schoolId || undefined,
-        activationCode: code,
-        machineId,
-        label: os.hostname(),
-      }),
-    });
-    const data = await resp.json();
-    if (!resp.ok || !data.ok || !data.key) {
-      return {
-        ok: false,
-        error: data.error || 'Activation failed. Check code or internet connection.',
-        machineId,
-      };
-    }
-
     const effectivePublicKey = licCfg?.publicKeyPem || data.publicKeyPem;
     const effectiveSchoolId = licCfg?.schoolId || data.schoolId;
     if (!effectivePublicKey || !effectiveSchoolId) {
@@ -376,7 +417,7 @@ async function activateWithCode(app, schoolConfig, activationCode) {
         (Array.isArray(schoolConfig?.allowedSelections) && schoolConfig.allowedSelections.length > 0
           ? schoolConfig.allowedSelections
           : data.allowedSelections) || [],
-      activationServerUrl: serverBase,
+      activationServerUrl: usedBase,
       license: {
         required: true,
         schoolId: effectiveSchoolId,
@@ -407,11 +448,10 @@ async function activateWithCode(app, schoolConfig, activationCode) {
       remaining: data.remaining,
       maxSystems: data.maxSystems || verified.maxSystems,
     };
-  } catch {
+  } catch (err) {
     return {
       ok: false,
-      error:
-        'Could not reach activation server. Check internet once to activate, or use "Offline Machine ID Key".',
+      error: `Activation save error: ${(err && err.message) || 'Unknown error'}`,
       machineId,
     };
   }
