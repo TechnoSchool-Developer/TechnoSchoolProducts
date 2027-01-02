@@ -96,25 +96,63 @@ if (-not (Test-Path -LiteralPath $exePath)) {
 }
 
 if (-not $Selection) {
-    Write-Host "Enter ONLY the classes this school paid for." -ForegroundColor Yellow
-    Write-Host "Examples:"
-    Write-Host "  regular:1-5              (REGULAR Class 1 to 5 only)"
-    Write-Host "  pearl:1-3                (PEARL Class 1 to 3 only)"
-    Write-Host "  regular:1-5; pearl:1-3   (Both series, selected classes)"
-    Write-Host "  regular:4                (Single class only)"
-    Write-Host "  all                      (All REGULAR C1-9 + PEARL C1-8)"
+    Write-Host "Enter the school's Activation Code (e.g., TS-BLUE-55A0)" -ForegroundColor Yellow
+    Write-Host "to AUTO-FETCH the exact paid classes from product.technoschool.in!" -ForegroundColor Cyan
+    Write-Host "(Offline fallback: you can also type regular:1-5, pearl:1-3, or all)"
     Write-Host ""
-    $Selection = Read-Host "School Order"
+    $Selection = Read-Host "Activation Code (or manual order)"
 }
 
-$parsed = Parse-OrderSelection $Selection
-$regList = @($parsed.regular)
-$pearlList = @($parsed.pearl)
+$Selection = $Selection.Trim()
+$schoolLabel = ""
+$regList = @()
+$pearlList = @()
+
+if ($Selection -match '^(?i)TS-[A-Z0-9]+-[A-Z0-9]+$') {
+    $code = $Selection.ToUpperInvariant()
+    Write-Host ""
+    Write-Host "Fetching school order for $code..." -ForegroundColor Cyan
+    try {
+        $resp = Invoke-RestMethod -Uri "https://product.technoschool.in/api/license/order-info?code=$code" -Method GET -TimeoutSec 20
+        if (-not $resp.ok) {
+            throw ($resp.error | Out-String).Trim()
+        }
+        $schoolLabel = "$($resp.schoolName) ($($resp.city))"
+        $regSet = New-Object 'System.Collections.Generic.SortedSet[int]'
+        $pearlSet = New-Object 'System.Collections.Generic.SortedSet[int]'
+        foreach ($sel in $resp.selections) {
+            $sid = [string]$sel.seriesId
+            if ($sid.ToLowerInvariant() -eq 'regular') {
+                foreach ($g in $sel.grades) { [void]$regSet.Add([int]$g) }
+            } elseif ($sid.ToLowerInvariant() -eq 'pearl') {
+                foreach ($g in $sel.grades) { [void]$pearlSet.Add([int]$g) }
+            }
+        }
+        $regList = @($regSet)
+        $pearlList = @($pearlSet)
+        Write-Host "Found School: $schoolLabel" -ForegroundColor Green
+        if ($resp.orderedSeriesSummary) {
+            Write-Host "Order:        $($resp.orderedSeriesSummary)" -ForegroundColor Green
+        }
+    } catch {
+        Write-Host ""
+        Write-Host "Could not fetch order online: $($_.Exception.Message)" -ForegroundColor Red
+        Write-Host "You can enter it manually (example: regular:1-5  OR  regular:1-5; pearl:1-3  OR  all):" -ForegroundColor Yellow
+        $manual = Read-Host "Manual Order"
+        $parsed = Parse-OrderSelection $manual
+        $regList = @($parsed.regular)
+        $pearlList = @($parsed.pearl)
+    }
+} else {
+    $parsed = Parse-OrderSelection $Selection
+    $regList = @($parsed.regular)
+    $pearlList = @($parsed.pearl)
+}
 
 if ($regList.Count -eq 0 -and $pearlList.Count -eq 0) {
     Write-Host ""
-    Write-Host "ERROR: Could not understand selection '$Selection'." -ForegroundColor Red
-    Write-Host "Use format like: regular:1-5  OR  regular:1-5; pearl:1-3  OR  all" -ForegroundColor Yellow
+    Write-Host "ERROR: No supported REGULAR/PEARL classes found for '$Selection'." -ForegroundColor Red
+    Write-Host "Use a valid Activation Code (TS-XXXX-XXXX) or format like: regular:1-5" -ForegroundColor Yellow
     Read-Host "Press Enter to exit"
     exit 1
 }

@@ -1955,6 +1955,26 @@ app.get("/api/auth/providers", (_req, res) => {
 });
 app.get("/api/auth/microsoft", handleMicrosoftAuthStart);
 app.get("/api/auth/microsoft/callback", handleMicrosoftCallback);
+app.get("/api/license/order-info", (req, res) => {
+  const code = String(req.query.code || "").trim().toUpperCase();
+  if (!code) {
+    res.status(400).json({ ok: false, error: "Activation Code is required." });
+    return;
+  }
+  const schools = loadSchools();
+  const sch = schools.find((s) => ensureSchoolActivationCode(s).toUpperCase() === code);
+  if (!sch) {
+    res.status(404).json({ ok: false, error: "Invalid Activation Code. School not found." });
+    return;
+  }
+  res.json({
+    ok: true,
+    schoolName: sch.schoolName,
+    city: sch.city || "",
+    orderedSeriesSummary: sch.orderedSummary || "",
+    selections: sch.selections || []
+  });
+});
 app.post("/api/license/activate", (req, res) => {
   const { schoolId, activationCode, machineId, label } = req.body;
   const code = (activationCode || "").trim().toUpperCase();
