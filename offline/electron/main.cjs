@@ -1,11 +1,109 @@
 const { app, BrowserWindow, ipcMain, protocol, shell } = require('electron');
 const { spawn } = require('child_process');
+const crypto = require('crypto');
 const path = require('path');
 const fs = require('fs');
-const { getLicenseStatus, activateLicenseKey, activateWithCode } = require('./license.cjs');
+const {
+  getLicenseStatus,
+  activateLicenseKey,
+  activateWithCode,
+  getActiveSchoolConfigPath,
+} = require('./license.cjs');
 
 const isDev = !app.isPackaged;
+const MASTER_LOCK_KEY_HASH = '78ca6e47b8303a9c858da157a0802b7c128e2c697f2b2a252560160a21c65c36';
 let activeChildProcess = null;
+let directLaunchUnlocked = false;
+let mainWindow = null;
+
+function getCliArg(prefix) {
+  const found = process.argv.find((a) => a.startsWith(prefix));
+  return found ? found.slice(prefix.length).replace(/^"|"$/g, '') : null;
+}
+
+function hasValidLaunchConfig() {
+  if (isDev) return true;
+  const cliConfig = getCliArg('--school-config=');
+  if (cliConfig && fs.existsSync(cliConfig)) return true;
+  const embeddedCfg = path.join(getContentRoot(), 'school-config.json');
+  if (fs.existsSync(embeddedCfg)) return true;
+  const savedCfg = getActiveSchoolConfigPath(app);
+  if (fs.existsSync(savedCfg)) return true;
+  return false;
+}
+
+function getLockedLaunchHtml() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TechnoSchool — Locked</title>
+<style>
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+    color: #0f172a; padding: 24px;
+  }
+  .card {
+    background: #ffffff; width: 100%; max-width: 440px; border-radius: 24px;
+    padding: 36px 32px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); text-align: center;
+  }
+  .badge {
+    width: 68px; height: 68px; border-radius: 20px; margin: 0 auto 18px;
+    background: linear-gradient(135deg, #0d9488, #f97316);
+    display: flex; align-items: center; justify-content: center; font-size: 32px; color: #fff;
+    box-shadow: 0 10px 24px rgba(13,148,136,0.3);
+  }
+  h1 { margin: 0 0 8px; font-size: 22px; color: #0f172a; }
+  p { margin: 0 0 22px; font-size: 14px; line-height: 1.5; color: #475569; }
+  input {
+    width: 100%; padding: 13px 16px; border: 2px solid #cbd5e1; border-radius: 12px;
+    font-size: 15px; outline: none; transition: border-color 0.2s; margin-bottom: 12px;
+    text-align: center; letter-spacing: 0.08em;
+  }
+  input:focus { border-color: #0d9488; }
+  button {
+    width: 100%; padding: 13px 16px; border: none; border-radius: 12px;
+    background: linear-gradient(135deg, #0d9488, #0f766e); color: #fff;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: transform 0.1s, opacity 0.2s;
+  }
+  button:hover { opacity: 0.94; }
+  button:active { transform: scale(0.98); }
+  .err { margin-top: 12px; color: #dc2626; font-size: 13px; font-weight: 600; min-height: 18px; }
+  .hint { margin-top: 18px; font-size: 12px; color: #64748b; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">&#128274;</div>
+    <h1>Application Locked</h1>
+    <p>Please open TechnoSchool using your <strong>School Launcher (.bat)</strong>, or enter the <strong>Admin Lock Key</strong> to unlock directly.</p>
+    <form id="lockForm">
+      <input id="keyInput" type="password" placeholder="Enter Admin Lock Key" autofocus required />
+      <button type="submit">Unlock Application</button>
+    </form>
+    <div id="errBox" class="err"></div>
+    <div class="hint">TechnoSchool &bull; Protected Runtime</div>
+  </div>
+  <script>
+    const form = document.getElementById('lockForm');
+    const input = document.getElementById('keyInput');
+    const errBox = document.getElementById('errBox');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.textContent = '';
+      const res = await window.technoAPI.unlockDirectLaunch(input.value);
+      if (!res || !res.ok) {
+        errBox.textContent = (res && res.error) || 'Invalid Admin Lock Key.';
+        input.select();
+      }
+    });
+  </script>
+</body>
+</html>`;
+}
 
 function getContentRoot() {
   if (isDev) {
@@ -91,6 +189,7 @@ function createWindow() {
   } else {
     win.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
   }
+  mainWindow = win;
 }
 
 app.whenReady().then(() => {
@@ -200,20 +299,21 @@ app.whenReady().then(() => {
     }
   });
 
-  function getCliArg(prefix) {
-    const found = process.argv.find((a) => a.startsWith(prefix));
-    return found ? found.slice(prefix.length).replace(/^"|"$/g, '') : null;
-  }
-
   function readSchoolConfig() {
     const cliConfig = getCliArg('--school-config=');
     const cliSchool = getCliArg('--school=');
+    const embeddedCfg = path.join(getContentRoot(), 'school-config.json');
+    const savedCfg = getActiveSchoolConfigPath(app);
     const cfgPath =
       cliConfig && fs.existsSync(cliConfig)
         ? cliConfig
-        : path.join(getContentRoot(), 'school-config.json');
+        : fs.existsSync(embeddedCfg)
+        ? embeddedCfg
+        : fs.existsSync(savedCfg)
+        ? savedCfg
+        : null;
     let baseCfg = null;
-    if (fs.existsSync(cfgPath)) {
+    if (cfgPath && fs.existsSync(cfgPath)) {
       try {
         baseCfg = JSON.parse(fs.readFileSync(cfgPath, 'utf-8'));
       } catch {
@@ -285,6 +385,21 @@ app.whenReady().then(() => {
 
   ipcMain.handle('stop-active-asset', () => {
     stopActiveChild();
+    return { ok: true };
+  });
+
+  ipcMain.handle('unlock-direct-launch', (_event, key) => {
+    const hash = crypto
+      .createHash('sha256')
+      .update(String(key || '').trim())
+      .digest('hex');
+    if (hash !== MASTER_LOCK_KEY_HASH) {
+      return { ok: false, error: 'ACCESS DENIED: Invalid Admin Lock Key.' };
+    }
+    directLaunchUnlocked = true;
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    }
     return { ok: true };
   });
 

@@ -1097,6 +1097,25 @@ export async function packageExecutiveBulkZip(
     'utf-8'
   );
 
+  // Include folder locker & one-time school setup utilities next to _App
+  const lockerSrcDir = path.join(OFFLINE_APP_DIR, 'scripts', 'locker');
+  if (fs.existsSync(lockerSrcDir)) {
+    for (const fileName of [
+      'Setup-School-PC.bat',
+      'Setup-School-PC.ps1',
+      'Lock-App.bat',
+      'Lock-App.ps1',
+      'Unlock-App.bat',
+      'Unlock-App.ps1',
+      'EXECUTIVE-SETUP-GUIDE.txt',
+    ]) {
+      const src = path.join(lockerSrcDir, fileName);
+      if (fs.existsSync(src)) {
+        fs.copyFileSync(src, path.join(execFolder, fileName));
+      }
+    }
+  }
+
   onUpdate({
     status: 'packaging',
     progress: 88,

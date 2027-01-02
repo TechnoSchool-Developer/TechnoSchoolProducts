@@ -388,7 +388,7 @@ function writeLicenseKeyPairLocal(pair) {
   fs.mkdirSync(path2.dirname(KEYS_FILE), { recursive: true });
   fs.writeFileSync(KEYS_FILE, JSON.stringify(pair, null, 2), "utf-8");
 }
-function getPublicKeyPem() {
+function getPublicKeyPem2() {
   return loadOrCreateKeyPair().publicKeyPem;
 }
 function issueLicenseKey(payload) {
@@ -734,7 +734,7 @@ async function packageSchoolExe(jobId, order, catalog, onUpdate) {
           schoolId: order.id || jobId,
           maxSystems: Math.max(1, Number(order.maxSystems) || 30),
           expiresAt: order.licenseExpiry || null,
-          publicKeyPem: getPublicKeyPem()
+          publicKeyPem: getPublicKeyPem2()
         }
       },
       null,
@@ -888,7 +888,7 @@ async function packageAndroidBundle(jobId, order, catalog, onUpdate) {
           schoolId: order.id || jobId,
           maxSystems: Math.max(1, Number(order.maxSystems) || 30),
           expiresAt: order.licenseExpiry || null,
-          publicKeyPem: getPublicKeyPem()
+          publicKeyPem: getPublicKeyPem2()
         }
       },
       null,
@@ -1175,7 +1175,7 @@ async function packageExecutiveBulkZip(jobId, executiveName, schools, catalog, o
               schoolId: sch.id,
               maxSystems,
               expiresAt: licenseExpiry,
-              publicKeyPem: getPublicKeyPem()
+              publicKeyPem: getPublicKeyPem2()
             }
           },
           null,
@@ -1226,6 +1226,23 @@ start "" "%~dp0..\\${appFolderName}\\${finalSharedExeName}" --school-config="%~d
     credentialsLines.join("\r\n"),
     "utf-8"
   );
+  const lockerSrcDir = path3.join(OFFLINE_APP_DIR, "scripts", "locker");
+  if (fs2.existsSync(lockerSrcDir)) {
+    for (const fileName of [
+      "Setup-School-PC.bat",
+      "Setup-School-PC.ps1",
+      "Lock-App.bat",
+      "Lock-App.ps1",
+      "Unlock-App.bat",
+      "Unlock-App.ps1",
+      "EXECUTIVE-SETUP-GUIDE.txt"
+    ]) {
+      const src = path3.join(lockerSrcDir, fileName);
+      if (fs2.existsSync(src)) {
+        fs2.copyFileSync(src, path3.join(execFolder, fileName));
+      }
+    }
+  }
   onUpdate({
     status: "packaging",
     progress: 88,
@@ -1619,7 +1636,7 @@ function buildSchoolKeyJson(sch, jobId) {
         activationCode,
         maxSystems,
         expiresAt: licenseExpiry,
-        publicKeyPem: getPublicKeyPem()
+        publicKeyPem: getPublicKeyPem2()
       }
     }
   };
@@ -1942,14 +1959,19 @@ app.post("/api/license/activate", (req, res) => {
   const { schoolId, activationCode, machineId, label } = req.body;
   const code = (activationCode || "").trim().toUpperCase();
   const normId = normalizeMachineId(machineId || "");
-  if (!schoolId || !code || !normId) {
-    res.status(400).json({ error: "School ID, Activation Code, and PC Machine ID are required." });
+  if (!code || !normId) {
+    res.status(400).json({ error: "Activation Code and PC Machine ID are required." });
     return;
   }
   const schools = loadSchools();
-  const idx = schools.findIndex((s) => s.id === schoolId);
+  let idx = -1;
+  if (schoolId) {
+    idx = schools.findIndex((s) => s.id === schoolId);
+  } else {
+    idx = schools.findIndex((s) => ensureSchoolActivationCode(s).toUpperCase() === code);
+  }
   if (idx === -1) {
-    res.status(404).json({ error: "School not found." });
+    res.status(404).json({ error: schoolId ? "School not found." : "Invalid Activation Code. Please check the code and try again." });
     return;
   }
   const sch = schools[idx];
@@ -1961,6 +1983,14 @@ app.post("/api/license/activate", (req, res) => {
   const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
   const devices = sch.activatedDevices || [];
   const activeDevices = devices.filter((d) => !d.revoked);
+  const schoolMeta = {
+    schoolId: sch.id,
+    schoolName: sch.schoolName,
+    city: sch.city || "",
+    orderedSeriesSummary: sch.orderedSummary || "",
+    allowedSelections: sch.selections || [],
+    publicKeyPem: getPublicKeyPem()
+  };
   const existing = activeDevices.find((d) => normalizeMachineId(d.machineId) === normId);
   if (existing) {
     res.json({
@@ -1970,7 +2000,8 @@ app.post("/api/license/activate", (req, res) => {
       used: activeDevices.length,
       maxSystems,
       remaining: Math.max(0, maxSystems - activeDevices.length),
-      expiresAt: sch.licenseExpiry || null
+      expiresAt: sch.licenseExpiry || null,
+      ...schoolMeta
     });
     return;
   }
@@ -2012,7 +2043,8 @@ app.post("/api/license/activate", (req, res) => {
     used,
     maxSystems,
     remaining: Math.max(0, maxSystems - used),
-    expiresAt
+    expiresAt,
+    ...schoolMeta
   });
 });
 app.get("/api/users", requireSuperAdmin, (_req, res) => {

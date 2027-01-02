@@ -1,0 +1,18 @@
+TechnoSchool — Executive School PC Setup Guide
+===============================================
+
+For EVERY school PC:
+1. Copy the shared "_App\" folder (once per PC) and ONLY that school's folder
+   (e.g., "Blue Mountain School\") to the school PC (e.g., D:\TechnoSchool\).
+2. Run "Setup-School-PC.bat" as Administrator and enter the Admin Lock Key.
+   - This locks "_App\" so school users CANNOT open, browse, move, rename, or delete it
+     (even if "Show hidden files" is turned ON).
+   - It creates a clean "TechnoSchool" shortcut on the Desktop.
+3. Open the "TechnoSchool" Desktop shortcut once, enter the school's Activation Code
+   from README.txt, select the required classes, and click Continue.
+4. IMPORTANT: Do NOT leave "Unlock-App.bat", "Unlock-App.ps1", or the Admin Lock Key
+   on the school PC. Keep them ONLY on your executive USB drive!
+
+To update "_App\" later:
+- Run "Unlock-App.bat" from your USB drive, enter the Admin Lock Key, update "_App\",
+  then run "Lock-App.bat" again.

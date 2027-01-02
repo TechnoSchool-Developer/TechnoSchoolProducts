@@ -119,15 +119,20 @@ app.post('/api/license/activate', (req, res) => {
   };
   const code = (activationCode || '').trim().toUpperCase();
   const normId = normalizeMachineId(machineId || '');
-  if (!schoolId || !code || !normId) {
-    res.status(400).json({ error: 'School ID, Activation Code, and PC Machine ID are required.' });
+  if (!code || !normId) {
+    res.status(400).json({ error: 'Activation Code and PC Machine ID are required.' });
     return;
   }
 
   const schools = loadSchools();
-  const idx = schools.findIndex((s) => s.id === schoolId);
+  let idx = -1;
+  if (schoolId) {
+    idx = schools.findIndex((s) => s.id === schoolId);
+  } else {
+    idx = schools.findIndex((s) => ensureSchoolActivationCode(s).toUpperCase() === code);
+  }
   if (idx === -1) {
-    res.status(404).json({ error: 'School not found.' });
+    res.status(404).json({ error: schoolId ? 'School not found.' : 'Invalid Activation Code. Please check the code and try again.' });
     return;
   }
   const sch = schools[idx];
@@ -140,6 +145,14 @@ app.post('/api/license/activate', (req, res) => {
   const maxSystems = Math.max(1, Number(sch.maxSystems) || 30);
   const devices = sch.activatedDevices || [];
   const activeDevices = devices.filter((d) => !d.revoked);
+  const schoolMeta = {
+    schoolId: sch.id,
+    schoolName: sch.schoolName,
+    city: sch.city || '',
+    orderedSeriesSummary: sch.orderedSummary || '',
+    allowedSelections: sch.selections || [],
+    publicKeyPem: getPublicKeyPem(),
+  };
 
   // If this PC was already activated, re-issue its token WITHOUT consuming another seat
   const existing = activeDevices.find((d) => normalizeMachineId(d.machineId) === normId);
@@ -152,6 +165,7 @@ app.post('/api/license/activate', (req, res) => {
       maxSystems,
       remaining: Math.max(0, maxSystems - activeDevices.length),
       expiresAt: sch.licenseExpiry || null,
+      ...schoolMeta,
     });
     return;
   }
@@ -199,6 +213,7 @@ app.post('/api/license/activate', (req, res) => {
     maxSystems,
     remaining: Math.max(0, maxSystems - used),
     expiresAt,
+    ...schoolMeta,
   });
 });
 

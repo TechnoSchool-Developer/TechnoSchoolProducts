@@ -145,6 +145,11 @@ export const SchoolLoginScreen: React.FC<SchoolLoginScreenProps> = ({
       onLicenseUpdated?.(nextStatus);
       setActivationCode('');
       setActivationKey('');
+      // If activated from zero-file installer mode, reload so school name & ordered classes apply immediately
+      if (!schoolConfig?.schoolId) {
+        window.location.reload();
+        return;
+      }
       // Go straight into the classroom — no separate username/password step!
       onLoginSuccess();
     } catch {

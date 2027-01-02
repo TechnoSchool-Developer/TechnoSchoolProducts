@@ -8,4 +8,5 @@ contextBridge.exposeInMainWorld('technoAPI', {
   activateWithCode: (code) => ipcRenderer.invoke('activate-with-code', code),
   launchAsset: (relativePath) => ipcRenderer.invoke('launch-asset', relativePath),
   stopActiveAsset: () => ipcRenderer.invoke('stop-active-asset'),
+  unlockDirectLaunch: (key) => ipcRenderer.invoke('unlock-direct-launch', key),
 });

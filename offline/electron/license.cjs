@@ -141,17 +141,22 @@ function writeState(statePath, data) {
   }
 }
 
+function getActiveSchoolConfigPath(app) {
+  return path.join(app.getPath('userData'), 'active-school-config.json');
+}
+
 function getLicenseStatus(app, schoolConfig, nowMs = Date.now()) {
   const machineId = getMachineId();
   const licCfg = schoolConfig && schoolConfig.license;
   if (!licCfg || !licCfg.required || !licCfg.publicKeyPem) {
     return {
-      required: false,
-      activated: true,
+      required: true,
+      activated: false,
       expired: false,
       machineId,
-      maxSystems: licCfg?.maxSystems || null,
+      maxSystems: null,
       daysRemaining: null,
+      reason: 'Enter your School Activation Code to unlock this PC.',
     };
   }
 
@@ -320,16 +325,13 @@ function activateLicenseKey(app, schoolConfig, token, nowMs = Date.now()) {
 async function activateWithCode(app, schoolConfig, activationCode) {
   const licCfg = schoolConfig?.license;
   const machineId = getMachineId();
-  if (!licCfg || !licCfg.schoolId || !licCfg.publicKeyPem) {
-    return { ok: false, error: 'License configuration missing in school-key.json.', machineId };
-  }
   const code = String(activationCode || '').trim().toUpperCase();
   if (!code) {
     return { ok: false, error: 'Please enter the Activation Code.', machineId };
   }
 
   const serverBase = (
-    schoolConfig.activationServerUrl ||
+    schoolConfig?.activationServerUrl ||
     'https://product.technoschool.in'
   ).replace(/\/+$/, '');
 
@@ -338,7 +340,7 @@ async function activateWithCode(app, schoolConfig, activationCode) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        schoolId: licCfg.schoolId,
+        schoolId: licCfg?.schoolId || undefined,
         activationCode: code,
         machineId,
         label: os.hostname(),
@@ -352,9 +354,55 @@ async function activateWithCode(app, schoolConfig, activationCode) {
         machineId,
       };
     }
-    const verified = activateLicenseKey(app, schoolConfig, data.key);
+
+    const effectivePublicKey = licCfg?.publicKeyPem || data.publicKeyPem;
+    const effectiveSchoolId = licCfg?.schoolId || data.schoolId;
+    if (!effectivePublicKey || !effectiveSchoolId) {
+      return {
+        ok: false,
+        error: 'Server did not return license configuration. Please contact TechnoSchool.',
+        machineId,
+      };
+    }
+
+    const effectiveConfig = {
+      ...(schoolConfig || {}),
+      schoolId: effectiveSchoolId,
+      schoolName: schoolConfig?.schoolName || data.schoolName || 'TechnoSchool',
+      city: schoolConfig?.city || data.city || '',
+      orderedSeriesSummary:
+        schoolConfig?.orderedSeriesSummary || data.orderedSeriesSummary || '',
+      allowedSelections:
+        (Array.isArray(schoolConfig?.allowedSelections) && schoolConfig.allowedSelections.length > 0
+          ? schoolConfig.allowedSelections
+          : data.allowedSelections) || [],
+      activationServerUrl: serverBase,
+      license: {
+        required: true,
+        schoolId: effectiveSchoolId,
+        maxSystems: data.maxSystems || licCfg?.maxSystems || 30,
+        expiresAt: data.expiresAt || licCfg?.expiresAt || null,
+        publicKeyPem: effectivePublicKey,
+      },
+    };
+
+    const verified = activateLicenseKey(app, effectiveConfig, data.key);
+    if (!verified.ok) {
+      return verified;
+    }
+
+    // Persist active school profile so future offline launches need zero external files
+    try {
+      const cfgPath = getActiveSchoolConfigPath(app);
+      fs.mkdirSync(path.dirname(cfgPath), { recursive: true });
+      fs.writeFileSync(cfgPath, JSON.stringify(effectiveConfig, null, 2), 'utf-8');
+    } catch {
+      // non-fatal
+    }
+
     return {
       ...verified,
+      schoolConfig: effectiveConfig,
       used: data.used,
       remaining: data.remaining,
       maxSystems: data.maxSystems || verified.maxSystems,
@@ -376,5 +424,6 @@ module.exports = {
   activateWithCode,
   verifyTokenOffline,
   computeDaysRemaining,
+  getActiveSchoolConfigPath,
   DEFAULT_LICENSE_DAYS,
 };
